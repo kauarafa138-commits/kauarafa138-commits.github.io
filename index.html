@@ -1,5 +1,5 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
-<title>MinCells</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0}</style></head><body>
+<title>Nexview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@400;500;700&display=swap">
 <style>
@@ -48,9 +48,9 @@ canvas{width:100%;height:110px;display:block}
 .sigbox{background:var(--night);border-radius:14px;padding:8px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 13px;cursor:pointer;font-weight:700;font-size:.9em}.chip:hover{border-color:var(--acc)}.chip[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}.chip.scan{outline:4px solid var(--acc2);background:var(--soft)}
-.phone{width:272px;max-width:100%;margin:0 auto;border:9px solid #120a2b;border-radius:38px;background:var(--bg);height:500px;display:flex;flex-direction:column;overflow:hidden}
+.phone{width:300px;max-width:100%;margin:0 auto;border:9px solid #120a2b;border-radius:38px;background:var(--bg);height:560px;display:flex;flex-direction:column;overflow:hidden}
 .ph-top{display:flex;justify-content:space-between;padding:8px 16px;font-size:.75em;font-weight:700}
-.ph-body{flex:1;overflow:hidden;padding:8px 12px;position:relative}
+.ph-body{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px}.ph-body::-webkit-scrollbar{display:none}
 .ph-scroll{transition:transform .35s;display:flex;flex-direction:column;gap:8px}
 .ph-item{border-radius:14px;padding:11px;background:var(--card);border:2px solid transparent;font-size:.85em}button.ph-item{font:inherit;font-size:.85em;color:inherit;text-align:left;width:100%;flex:none;cursor:pointer}
 .ph-item.f{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
@@ -94,6 +94,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 @keyframes float{50%{transform:translateY(-8px)}}
 @keyframes blink{50%{opacity:.35}}
 @keyframes eq{50%{transform:scaleY(.25)}}
+@keyframes look{0%,100%{transform:translateX(0)}30%{transform:translateX(-8px)}70%{transform:translateX(8px)}}
 .enter>*{animation:rise .45s ease backwards}.enter>:nth-child(2){animation-delay:.07s}.enter>:nth-child(3){animation-delay:.14s}.enter>:nth-child(4){animation-delay:.21s}.enter>:nth-child(n+5){animation-delay:.28s}
 .enter .g4>*{animation:pop .4s ease .15s backwards}
 .enter .bar>span,#rec .bar>span{animation:grow .8s ease}
@@ -102,7 +103,8 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 body:has(.app:not(.locked)) .bottom{animation:rise .5s ease}
 body:has(.app:not(.locked)) .fab{animation:pop .5s ease .2s backwards}
 .hero svg[role=img]{animation:float 4s ease-in-out infinite}
-.app:not(.locked) .hero svg[role=img] circle{animation:blink 1.6s ease-in-out infinite}
+.app:not(.locked) .hero svg[role=img] .cam{animation:blink 1.6s ease-in-out infinite}
+.pupil{animation:look 5s ease-in-out infinite}
 .pill.ok i,.pill.warn i{animation:blink 1.6s ease-in-out infinite}
 .btn,.chip,.nav,.step,.ph-item,.card{transition:transform .18s,background-color .25s,border-color .25s,box-shadow .25s}
 .chip:hover{transform:translateY(-2px)}.chip:active,.nav:active,.ph-item:active,.step:active{transform:scale(.94)}
@@ -120,6 +122,48 @@ details[open] p{animation:drop .3s ease}
 body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
 .noanim .radar i{opacity:.4}.noanim .radar i:nth-child(2){transform:scale(.7)}.noanim .radar i:nth-child(3){transform:scale(.45)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+[hidden]{display:none!important}
+/* ===== Nexview: olhar, cursor, celular, teclado ===== */
+.gzs{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.gcursor{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;pointer-events:none;z-index:8;background:conic-gradient(var(--acc) calc(var(--p,0)*1%),#b794ff66 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px #0008)}
+.gcursor i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 2px #fff}
+.gcursor.paused{opacity:.45;filter:grayscale(1)}
+.gz-hot{outline:3px solid var(--acc2);outline-offset:2px;position:relative;box-shadow:0 0 0 6px var(--soft)}
+.gz-hot::after{content:"";position:absolute;left:8px;bottom:4px;height:4px;border-radius:4px;width:calc((100% - 16px)*var(--p,0)/100);background:var(--acc);pointer-events:none}
+.padsurf{aspect-ratio:16/10;border-radius:16px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 25%,var(--night);background-blend-mode:soft-light;display:grid;place-items:center;overflow:hidden}
+.padsurf{background:linear-gradient(#ffffff14 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/25% 25%,var(--night)}
+.padhint,.calsurf .padhint{color:#cfc2f5;font-size:.85em;text-align:center;padding:0 16px;pointer-events:none}
+.calsurf{width:min(100%,330px);aspect-ratio:3/4;margin:0 auto;border-radius:20px;overflow:hidden;background:linear-gradient(#ffffff14 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/25% 25%,var(--night)}
+.caldot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:conic-gradient(var(--acc2) calc(var(--p,0)*1%),#ffffff33 0);display:grid;place-items:center;pointer-events:none;transition:left .25s,top .25s}
+.caldot::after{content:"";width:34px;height:34px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 11px #fff}
+.ph-screen{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ph-main{flex:1;min-height:0;position:relative}
+.ph-h{padding:2px 2px 0}
+.ph-side{position:absolute;right:6px;width:46px;height:46px;border-radius:50%;border:0;background:var(--night);color:#fff;display:grid;place-items:center;z-index:3;opacity:.92;cursor:crosshair}
+.ph-side svg{width:26px;height:26px}.ph-up{top:8px}.ph-down{bottom:8px}
+.ph-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-top:1px solid var(--line);flex:none}
+.ph-nb{border:0;border-radius:12px;background:var(--soft);padding:12px 4px;font-weight:700;font-size:.85em;cursor:crosshair}
+.ph-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thumbbtn{padding:6px!important}.thumbbtn .thumb{display:block;height:62px}
+.ph-item{cursor:crosshair}
+.gzov{position:absolute;inset:0;z-index:6;display:none;place-items:center;padding:12px;background:#0b0520e0}
+.gzov.on{display:grid;animation:fade .2s}
+.gzcard{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;width:min(280px,100%)}
+.gzbtns{display:grid;gap:8px}
+.gzb{border:2px solid var(--acc);background:var(--acc);color:var(--on);border-radius:14px;min-height:64px;font-weight:700;font-size:1em;cursor:crosshair}
+.gzb.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.kbsurf{border-radius:18px;background:var(--soft);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.kb-text{min-height:74px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:1.05em;overflow-wrap:anywhere;border:1px solid var(--line)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--acc);vertical-align:text-bottom;margin-left:2px;animation:blink 1s steps(2) infinite}
+.kb-sug{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:48px;align-items:center}
+.sug{border:0;border-radius:12px;background:var(--card);min-height:48px;font-weight:700;cursor:crosshair;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.kb-keys{display:flex;flex-direction:column;gap:6px}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.key{flex:1;min-width:0;min-height:46px;border:0;border-radius:10px;background:var(--card);font-weight:700;font-size:1em;cursor:crosshair;padding:0}
+.key.wide{flex:2.4;font-size:.8em}.key.space{flex:5}.key.send{flex:2.4;background:var(--acc);color:var(--on)}
+body.bigt .key{min-height:62px}body.bigt .ph-item{padding:16px;font-size:1em}body.bigt .ph-nb{padding:18px 4px}body.bigt .sug{min-height:60px}
+.hero .pupil{transform-box:fill-box}
+@media(max-width:760px){.kb-row{gap:4px}.key{min-height:44px}}
 </style>
 
 <div class="app">
@@ -128,46 +172,67 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
 <header class="top"><div class="logo" style="padding:0" id="brandTop"></div><div class="row" id="status"></div></header>
 <div id="banner"></div>
 <div id="view" class="col" style="gap:16px"></div>
-<p class="small mute">Versão de teste. Conexão, sinais, bateria e histórico são simulados. O MinCells não lê pensamentos. A ideia é reconhecer sinais que a própria pessoa treina.</p>
+<p class="small mute">Versão de teste. Conexão, rastreamento ocular, bateria e histórico são simulados. O controle funciona dentro do app; controlar outros aplicativos exigirá integração com os recursos de acessibilidade do Android ou do iOS.</p>
 </div></main>
 </div>
 <nav class="bottom" id="bottom" aria-label="Navegação"></nav>
 <button class="btn fab" data-a="assist">Assistente</button>
 <div id="assistant"></div><div id="modal"></div><div id="toasts" aria-live="polite"></div>
 <script>
-/* ===== CAMADA DE DISPOSITIVO =====
+/* ===== CAMADA DE DISPOSITIVO (óculos Nexview) =====
    A interface só conversa com este contrato:
    scan() · connect(id) · disconnect() · on(evento, fn)
-   eventos: 'state', 'battery', 'sample'
-   Trocar o simulador por BLE não muda as telas. */
-class Emitter{constructor(){this.h={}}on(e,f){(this.h[e]=this.h[e]||[]).push(f)}emit(e,d){(this.h[e]||[]).forEach(f=>f(d))}}
+   eventos:
+     'state'   -> 'connecting' | 'connected' | 'disconnected'
+     'battery' -> número 0..100, ou null quando o aparelho não informa
+     'gaze'    -> { x, y, conf, valid }
+                  x e y NORMALIZADOS (0..1) no referencial dos óculos,
+                  conf = confiança da detecção (0..1), valid = olhar detectado
+   Trocar o simulador por Bluetooth real não muda as telas. */
+class Emitter{constructor(){this.h={}}on(e,f){(this.h[e]=this.h[e]||[]).push(f)}emit(e,d){(this.h[e]||[]).forEach(f=>f(d))}
+  /* Só o simulador usa estes dois. No aparelho real eles não fazem nada. */
+  setPointer(){}setAuto(){}get truth(){return null}}
 
+/* Simulador: o "olhar" vem do mouse ou do dedo sobre a área de olhar.
+   Os óculos simulados erram de propósito (escala, deslocamento, ruído e deriva),
+   para a calibração ter o que corrigir. */
 class SimulatedTransport extends Emitter{
-  constructor(){super();this.state='disconnected';this.device=null;this.battery=82;this.burst=0;this.t=0;
-    this.catalog=[{id:'MC-ONE-7F3A',name:'MinCells One',rssi:-48,battery:82,ok:true},{id:'MC-ONE-21C9',name:'MinCells One (reserva)',rssi:-71,battery:14,ok:true},{id:'AUDIO-55',name:'Fone sem fio',rssi:-63,ok:false}]}
+  constructor(){super();this.state='disconnected';this.device=null;this.battery=null;this.t=0;this.ptr=null;this.auto=null;
+    this.err={sx:0,sy:0,ox:0,oy:0,cx:0,cy:0};
+    this.catalog=[{id:'SIM-NV-01',name:'Nexview (simulado)',rssi:-48,battery:82,ok:true},{id:'SIM-NV-02',name:'Nexview (simulado, reserva)',rssi:-71,battery:14,ok:true},{id:'SIM-AUDIO',name:'Fone sem fio',rssi:-63,ok:false}]}
   set(s){this.state=s;this.emit('state',s)}
   wait(ms){return new Promise(r=>setTimeout(r,ms))}
+  get truth(){return this.auto||this.ptr}
+  setPointer(p){this.ptr=p}setAuto(p){this.auto=p}
+  newErr(){const r=a=>(Math.random()*2-1)*a;this.err={sx:r(.08),sy:r(.08),ox:r(.05),oy:r(.05),cx:r(.04),cy:r(.04)}}
   async scan(){await this.wait(1400);return this.catalog}
-  async connect(id){const d=this.catalog.find(x=>x.id===id);if(!d||!d.ok)throw new Error('Dispositivo incompatível. Escolha uma tiara MinCells.');
-    this.set('connecting');await this.wait(1300);this.device=d;this.battery=d.battery;this.set('connected');this.emit('battery',this.battery);
+  async connect(id){const d=this.catalog.find(x=>x.id===id);if(!d||!d.ok)throw new Error('Dispositivo incompatível. Escolha os óculos Nexview.');
+    this.set('connecting');await this.wait(1300);this.device=d;this.battery=d.battery;this.newErr();this.set('connected');this.emit('battery',this.battery);
     clearInterval(this.s);clearInterval(this.b);
-    this.s=setInterval(()=>this.sample(),50);
+    this.s=setInterval(()=>this.sample(),33);
     this.b=setInterval(()=>{this.battery=Math.max(1,this.battery-1);d.battery=this.battery;this.emit('battery',this.battery)},45000)}
-  async disconnect(){clearInterval(this.s);clearInterval(this.b);this.device=null;this.set('disconnected')}
-  sample(){this.t+=.05;const k=this.burst>0?(this.burst--,2.4):1;
-    this.emit('sample',[0,1,2].map(i=>(Math.sin(this.t*(7+i*4))*.35+Math.sin(this.t*(17+i*3))*.2+(Math.random()-.5)*.5)*k*.55))}
+  async disconnect(){clearInterval(this.s);clearInterval(this.b);this.device=null;this.ptr=null;this.auto=null;this.set('disconnected')}
+  sample(){const t=this.truth;this.t+=.033;
+    if(!t){this.emit('gaze',{x:.5,y:.5,conf:0,valid:false});return}
+    const e=this.err,dx=t.x-.5,dy=t.y-.5,n=()=>(Math.random()+Math.random()+Math.random()-1.5)*.012,drift=Math.sin(this.t*.4)*.004;
+    const edge=Math.max(Math.abs(dx),Math.abs(dy))*2;
+    this.emit('gaze',{x:.5+dx*(1+e.sx)+e.ox+e.cx*dy+drift+n(),y:.5+dy*(1+e.sy)+e.oy+e.cy*dx-drift+n(),
+      conf:Math.max(.5,Math.min(.99,.97-.22*edge*edge+(Math.random()-.5)*.04)),valid:true})}
 }
 
-/* Esqueleto para o hardware real. Os UUIDs e o formato dos pacotes
-   dependem do firmware da tiara e ainda precisam ser definidos. */
+/* Esqueleto para os óculos reais (NÃO testado). Os identificadores e o formato dos
+   pacotes dependem do firmware e ainda precisam ser definidos pela equipe de hardware.
+   decode(DataView) deve devolver { x, y, conf, valid } com x e y entre 0 e 1.
+   Atenção: o Web Bluetooth funciona no Chrome e no Edge (computador e Android),
+   mas não funciona no Safari do iPhone. */
 class WebBluetoothTransport extends Emitter{
-  static UUID={service:null,sample:null};
-  async scan(){const {service}=WebBluetoothTransport.UUID;if(!navigator.bluetooth||!service)throw new Error('Defina os UUIDs do firmware e execute em um ambiente com Web Bluetooth.');
-    this.dev=await navigator.bluetooth.requestDevice({filters:[{services:[service]}]});return[{id:this.dev.id,name:this.dev.name,ok:true}]}
-  async connect(){const g=await this.dev.gatt.connect();
-    const bat=await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');
-    this.emit('battery',(await bat.readValue()).getUint8(0));
-    /* TODO: assinar a característica 'sample' e decodificar os pacotes */
+  static PROTOCOL={service:null,gaze:null,decode:null};
+  async scan(){const P=WebBluetoothTransport.PROTOCOL;if(!navigator.bluetooth||!P.service||!P.gaze||!P.decode)throw new Error('Defina o protocolo dos óculos e use um navegador com Web Bluetooth.');
+    this.dev=await navigator.bluetooth.requestDevice({filters:[{services:[P.service]}]});return[{id:this.dev.id,name:this.dev.name,ok:true}]}
+  async connect(){const P=WebBluetoothTransport.PROTOCOL,g=await this.dev.gatt.connect();
+    try{const bat=await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');this.emit('battery',(await bat.readValue()).getUint8(0))}catch(e){this.emit('battery',null)}
+    const ch=await(await g.getPrimaryService(P.service)).getCharacteristic(P.gaze);await ch.startNotifications();
+    ch.addEventListener('characteristicvaluechanged',ev=>this.emit('gaze',P.decode(ev.target.value)));
     this.emit('state','connected')}
   async disconnect(){this.dev?.gatt.disconnect();this.emit('state','disconnected')}
 }
@@ -175,26 +240,37 @@ const device=new SimulatedTransport();
 
 /* ===== DADOS ===== */
 function seedSessions(){const out=[];let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;const now=Date.now();
-  for(let d=13;d>=0;d--){const n=1+Math.floor(r()*3);for(let i=0;i<n;i++){const dur=Math.round((8+r()*45)*60);const q=Math.round(68+(13-d)*.9+r()*10);
-    out.push({t:now-d*864e5-Math.floor(r()*5*36e5)-dur*1000-60000,dur,q:Math.min(95,q),demo:true})}}
+  for(let d=13;d>=0;d--){const n=1+Math.floor(r()*3);for(let i=0;i<n;i++){const dur=Math.round((8+r()*45)*60);
+    out.push({t:now-d*864e5-Math.floor(r()*5*36e5)-dur*1000-60000,dur,q:Math.min(97,Math.round(72+(13-d)*.9+r()*10)),det:Math.round(62+r()*30),sel:Math.round(dur/60*(1.2+r()*1.5)),msgs:Math.floor(r()*4),demo:true})}}
   return out.sort((a,b)=>b.t-a.t)}
-const fresh=()=>({sessions:seedSessions(),log:[],
-  prefs:{sens:50,profile:'casa',theme:'auto',sound:false,anim:true,a11y:false,autoPause:5,saveSignals:false,nLow:true,nTrain:true,nReport:false},
-  user:{name:'Usuário Demo',email:'demo@exemplo.com',goal:'Praticidade no dia a dia',registered:false},
-  training:{fit:false,base:false,reps:0,level:62,last:null,sessions:[]}});
-const KEY='mincells-v2';
+const seedCalibs=()=>{const now=Date.now();return [[1,6.8,1.2],[4,7.9,1.9],[9,5.7,2.6]].map(([d,b,a])=>({t:now-d*864e5-3e6,before:b,after:a,demo:true}))};
+const fresh=()=>({sessions:seedSessions(),calibs:seedCalibs(),messages:[],log:[],counts:{sel:128,msgs:9,conf:21,scroll:44,demo:true},
+  prefs:{sens:50,dwell:1200,scroll:2,confirm:true,suggest:true,profile:'casa',theme:'auto',sound:false,anim:true,a11y:false,bigTargets:false,autoPause:5,saveGaze:false,nLow:true,nCalib:true,nReport:false},
+  user:{name:'Usuário Demo',email:'demo@exemplo.com',goal:'Praticidade no dia a dia',registered:false},calib:null,legacy:null});
+const KEY='nexview-v1',OLD='mincells-v2';
 let S=fresh();
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.sessions&&v.prefs&&v.training&&typeof v.training.level==='number')S=Object.assign(S,v)}catch(e){}
+/* Dados do MinCells: preferências e perfil são aproveitados.
+   Sessões, registro e treino antigos ficam guardados em S.legacy, sem aparecer no app. */
+try{const v=JSON.parse(localStorage.getItem(KEY));
+  if(v&&v.sessions&&v.prefs&&typeof v.prefs.dwell==='number'){const d=fresh();S=Object.assign(d,v);S.prefs=Object.assign(d.prefs,v.prefs);S.counts=Object.assign(d.counts,v.counts)}
+  else{const o=JSON.parse(localStorage.getItem(OLD));
+    if(o&&o.prefs){['theme','sound','anim','a11y','autoPause','nLow','nReport','sens'].forEach(k=>{if(o.prefs[k]!==undefined)S.prefs[k]=o.prefs[k]});
+      if(o.user)S.user=o.user;S.legacy={from:OLD,sessions:o.sessions,log:o.log,training:o.training}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const I={inicio:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',dispositivo:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/>',treinamento:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',atividades:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',personalizacao:'<path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1"/>',mais:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/>'};
+const I={inicio:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',dispositivo:'<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M3 14l1.5-6M21 14l-1.5-6"/>',calibracao:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',controle:'<path d="M5 3l14 7-6 2-2 6z"/>',comunicacao:'<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10"/>',atividades:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',personalizacao:'<path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1"/>',mais:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3"/>',
+  mensagens:'<path d="M4 5h16v11H9l-5 4z"/>',musica:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',fotos:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M4 18l6-5 4 3 3-2 3 3"/>',mapas:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',cima:'<path d="M6 15l6-6 6 6"/>',baixo:'<path d="M6 9l6 6 6-6"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const LOGO='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 27C4 12 14 6 20 6s16 6 14 21"/><path d="M11 27l5-11 4 8 4-8 5 11"/><g fill="currentColor" stroke="none"><circle cx="6" cy="29" r="3.5"/><circle cx="34" cy="29" r="3.5"/><circle cx="20" cy="6" r="3"/></g></svg>';
-const TABS=[['inicio','Início'],['dispositivo','Dispositivo'],['treinamento','Treinamento'],['atividades','Atividades'],['personalizacao','Personalização'],['perfil','Perfil'],['ajuda','Ajuda']];
-let tab='inicio',paused=false,found=null,scanning=false,devErr='',busy=false,quality=84,curSess=null;
+/* Logo: um olho com um ponto de conexão */
+const LOGO='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21C8 12 14 9 20 9s12 3 17 12c-5 9-11 12-17 12S8 30 3 21z"/><circle cx="20" cy="21" r="5.5"/><g fill="currentColor" stroke="none"><circle cx="20" cy="21" r="2.2"/><circle cx="20" cy="3.5" r="2"/></g><path d="M20 6v3"/></svg>';
+/* [id, nome, nome curto na barra de baixo] */
+const TABS=[['inicio','Início'],['dispositivo','Dispositivo'],['calibracao','Calibração'],['controle','Controle pelo olhar','Controle'],['comunicacao','Comunicação'],['atividades','Atividades'],['personalizacao','Personalização'],['perfil','Perfil'],['ajuda','Ajuda']];
+const BOT=['inicio','dispositivo','controle','comunicacao'];
+const ALIAS={treinamento:'calibracao',comandos:'controle'};
+let tab='inicio',paused=false,found=null,scanning=false,devErr='',curSess=null;
 const connected=()=>device.state==='connected';
-const threshold=()=>Math.round(90-S.prefs.sens*.35);
+const batt=()=>device.battery==null?'Indisponível':device.battery+'%';
 function log(t){S.log.unshift({t:Date.now(),m:t});S.log=S.log.slice(0,60);save()}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),3600)}
 function notify(k,m){if(S.prefs[k])toast(m)}
@@ -213,213 +289,462 @@ const qcls=q=>q>=80?'ok':q>=65?'warn':'bad';
 const animOn=()=>S.prefs.anim!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function move(el,frames,ms){if(el&&animOn())el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
-/* ===== SESSÕES E QUALIDADE DO SINAL (simulados) ===== */
-function endSession(){if(curSess){const dur=Math.round((Date.now()-curSess.t)/1000);if(dur>=3&&curSess.n)S.sessions.unshift({t:curSess.t,dur,q:Math.round(curSess.sum/curSess.n)});S.sessions=S.sessions.slice(0,300);curSess=null;save()}}
-setInterval(()=>{if(!connected()||paused)return;const base=60+S.training.level*.3;quality=Math.max(55,Math.min(97,quality+(base-quality)*.15+(Math.random()-.5)*5));if(curSess){curSess.sum+=quality;curSess.n++}drawRec()},1000);
-function drawRec(){const el=$('#rec');if(!el)return;
-  if(!el.firstChild)el.innerHTML='<div class="row between"><span class="pill" id="qpill"><i></i><span id="qtxt"></span></span><b id="qval"></b></div><div class="bar" style="margin-top:8px"><span id="qbar"></span></div><p class="small mute">Valor de teste, simulado.</p>';
-  const q=Math.round(quality),lab=q>=80?'boa':q>=65?'média':'baixa';
-  $('#qpill').className='pill '+(paused?'warn':qcls(q));$('#qtxt').textContent=paused?'Leitura pausada':`Qualidade do sinal: ${lab}`;$('#qval').textContent=q+'%';$('#qbar').style.width=q+'%'}
-function drawBanner(){const el=$('#banner'),h=paused?'<div class="card row between" style="flex-direction:row;border-color:var(--warn)"><b>Leitura pausada. O app não está analisando sinais.</b><button class="btn" data-a="pause">Retomar</button></div>':'';if(el._h!==h){el._h=h;el.innerHTML=h}}
+/* ===== SESSÕES (simuladas) =====
+   Uma sessão vai da conexão até a desconexão. A cada segundo o app anota
+   se havia olhar detectado e qual era a confiança. */
+function endSession(){if(curSess){const dur=Math.round((Date.now()-curSess.t)/1000);
+  if(dur>=3)S.sessions.unshift({t:curSess.t,dur,q:curSess.v?Math.round(curSess.sum/curSess.v):null,det:curSess.n?Math.round(curSess.v/curSess.n*100):0,sel:curSess.sel,msgs:curSess.msgs});
+  S.sessions=S.sessions.slice(0,300);curSess=null;save()}}
+setInterval(()=>{if(!connected())return;if(curSess){curSess.n++;if(!paused&&Date.now()-G.vt<1200){curSess.v++;curSess.sum+=G.conf*100}}},1000);
+function drawBanner(){const el=$('#banner'),h=paused?'<div class="card row between" style="flex-direction:row;border-color:var(--warn)"><b>Rastreamento pausado. O app não está usando o olhar.</b><button class="btn" data-a="pause">Retomar</button></div>':'';if(el._h!==h){el._h=h;el.innerHTML=h}}
+/* ===== MOTOR DO OLHAR =====
+   Recebe pontos de olhar (x e y entre 0 e 1) do dispositivo, aplica a calibração,
+   suaviza, mostra o cursor e escolhe o item que ficou sob o olhar pelo tempo configurado.
+   Funciona só dentro das "áreas de olhar" deste app (.gzs). */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const SPEEDS=[140,260,460]; /* pixels por segundo: lenta, média, rápida */
+const G={raw:null,x:.5,y:.5,had:false,valid:false,conf:0,vt:0,hot:null,hotT:0,cool:0,surf:null,kind:'',cur:null,dwellO:0,lastFire:0,ui:0,ovT:null,ovAct:null,t:0};
+const TRK={off:['Desconectado',''],paused:['Pausado','warn'],tracking:['Olhar detectado','ok'],lost:['Sem olhar detectado','']};
+const trackState=()=>!connected()?'off':paused?'paused':(G.valid?'tracking':'lost');
+const trkPill=()=>'<span class="pill trk"><i></i><span></span></span>';
 
-/* Sinal ao vivo */
-const buf=[[],[],[]];
-device.on('sample',v=>{if(paused)return;v.forEach((x,i)=>{buf[i].push(x);if(buf[i].length>160)buf[i].shift()});drawSignal()});
-function drawSignal(){const c=$('#sig');if(!c)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
-  ['#b794ff','#ffffff','#7b4dff'].forEach((col,k)=>{x.beginPath();x.strokeStyle=col;x.lineWidth=1.3;const base=h*(k+1)/4;if(!connected()){x.moveTo(0,base);x.lineTo(w,base)}else buf[k].forEach((v,i)=>{const px=i/159*w,py=base+v*h/6;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()})}
-const signalCard=()=>`<section class="card"><div class="row between"><h2>Sinais da tiara</h2><span class="pill">Sinal de teste</span></div><div class="sigbox"><canvas id="sig" aria-label="Gráfico com três sinais de teste"></canvas></div><div id="rec"></div></section>`;
-function stats(days){const lim=Date.now()-days*864e5,h=S.sessions.filter(x=>x.t>lim),sec=h.reduce((a,x)=>a+x.dur,0);
-  return{h,n:h.length,sec,q:h.length?Math.round(h.reduce((a,x)=>a+x.q,0)/h.length):0}}
+/* ---- Calibração: ajuste linear (mínimos quadrados) do olhar bruto para a tela ---- */
+function solve3(A,b){const M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<3;i++){let p=i;for(let r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];
+    if(Math.abs(M[i][i])<1e-9)return null;
+    for(let r=0;r<3;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<4;c++)M[r][c]-=f*M[i][c]}}
+  return M.map((r,i)=>r[3]/r[i])}
+function fitAxis(pts,key){const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];
+  pts.forEach(p=>{const v=[p.rx,p.ry,1];for(let i=0;i<3;i++){b[i]+=v[i]*p[key];for(let j=0;j<3;j++)A[i][j]+=v[i]*v[j]}});return solve3(A,b)}
+const cal=g=>{const c=S.calib;return c?{x:c.ax[0]*g.x+c.ax[1]*g.y+c.ax[2],y:c.ay[0]*g.x+c.ay[1]*g.y+c.ay[2]}:{x:g.x,y:g.y}};
+const calQ=e=>e<1.5?['Excelente','ok']:e<3?['Boa','ok']:e<5?['Regular','warn']:['Refazer','bad'];
+
+let CAL={step:0,run:false,i:0,auto:false,fit:false,busy:false,p:0,res:null};
+const resetCal=()=>{CAL={step:0,run:false,i:0,auto:false,fit:false,busy:false,p:0,res:null}};
+const CAL_PTS=[[.5,.5],[.12,.15],[.88,.15],[.12,.85],[.88,.85]],VER_PTS=[[.3,.3],[.7,.5],[.4,.78]];
+
+/* ---- Evento de olhar ---- */
+device.on('gaze',g=>{
+  G.raw=g;const now=performance.now(),dt=Math.min(120,now-(G.t||now));G.t=now;
+  const ok=!!g.valid&&connected()&&G.surf&&G.surf.isConnected&&G.cur;
+  if(!ok){if(G.valid){G.valid=false;G.had=false;resetHot();if(G.cur)G.cur.hidden=true}gzui();return}
+  G.valid=true;G.vt=Date.now();G.conf=g.conf;lastActive=Date.now();
+  const calibrating=CAL.run&&CAL.step===1,c=calibrating?{x:g.x,y:g.y}:cal(g);
+  if(!G.had){G.x=c.x;G.y=c.y;G.had=true}else{const a=.1+S.prefs.sens/100*.6;G.x+=(c.x-G.x)*a;G.y+=(c.y-G.y)*a}
+  G.cur.hidden=calibrating;G.cur.style.left=clamp(G.x)*100+'%';G.cur.style.top=clamp(G.y)*100+'%';G.cur.classList.toggle('paused',paused);
+  if(G.kind==='phone'||G.kind==='kbd')hit(now,dt);
+  gzui()});
+
+function resetHot(){if(G.hot){G.hot.classList.remove('gz-hot');G.hot.style.removeProperty('--p')}G.hot=null;if(G.cur)G.cur.style.setProperty('--p',0)}
+function hit(now,dt){
+  if(G.hot&&!G.hot.isConnected)G.hot=null;
+  if(paused){resetHot();return}
+  const r=G.surf.getBoundingClientRect(),el=document.elementFromPoint(r.left+clamp(G.x)*r.width,r.top+clamp(G.y)*r.height);
+  let t=el&&el.closest('[data-gz]');if(t&&!G.surf.contains(t))t=null;
+  const ov=$('#gzov'),ovOn=!!(ov&&ov.firstChild);if(ovOn&&t&&!ov.contains(t))t=null;
+  if(!t){resetHot();return}
+  if(t.dataset.scroll){const sc=$('#phb');
+    if(G.hot!==t){resetHot();G.hot=t;t.classList.add('gz-hot');t.style.setProperty('--p',100);S.counts.scroll++}
+    if(sc)sc.scrollTop+=(+t.dataset.scroll)*SPEEDS[(S.prefs.scroll||2)-1]*dt/1000;return}
+  if(G.hot!==t){resetHot();G.hot=t;G.hotT=now;t.classList.add('gz-hot')}
+  const need=G.dwellO||(ovOn?Math.max(1000,S.prefs.dwell):S.prefs.dwell),p=clamp((now-Math.max(G.hotT,G.cool))/need);
+  t.style.setProperty('--p',p*100);G.cur.style.setProperty('--p',p*100);
+  if(p>=1){G.cool=now+900;G.hotT=now;fire(t)}}
+
+function fire(t){
+  const act=t.dataset.act||'';
+  S.counts.sel++;if(curSess)curSess.sel++;G.lastFire=Date.now();beep(520);
+  if(t.dataset.ov){ovAnswer(t.dataset.ov==='yes');return}
+  if(act==='send'&&!K.text.trim()){toast('Escreva uma mensagem antes de enviar.');return}
+  if(t.dataset.confirm&&S.prefs.confirm){askOv(t.dataset.confirm,act);return}
+  doAct(act);save()}
+function doAct(act){const [k,a,b]=act.split(':');if(G.kind==='kbd')kbAct(k,a);else phAct(k,a,b)}
+
+/* Confirmação antes de ações importantes: dois alvos grandes, escolhidos também pelo olhar */
+function askOv(text,act){const ov=$('#gzov');if(!ov)return;G.ovAct=act;resetHot();
+  ov.innerHTML=`<div class="gzcard" role="alertdialog" aria-label="${esc(text)}"><b>${esc(text)}</b><span class="small">Olhe para uma opção e espere.</span><div class="gzbtns"><button class="gzb" data-gz data-ov="yes">Confirmar</button><button class="gzb ghost" data-gz data-ov="no">Cancelar</button></div><span class="small">Cancela sozinho em 8 s.</span></div>`;
+  ov.classList.add('on');clearTimeout(G.ovT);G.ovT=setTimeout(()=>ovAnswer(false,true),8000)}
+function ovAnswer(yes,timeout){const ov=$('#gzov'),act=G.ovAct;clearTimeout(G.ovT);G.ovAct=null;if(ov){ov.innerHTML='';ov.classList.remove('on')}resetHot();
+  if(yes&&act){S.counts.conf++;doAct(act);save()}else{toast(timeout?'Tempo esgotado. Seleção cancelada.':'Seleção cancelada.');hud('Seleção cancelada')}}
+function cancelSel(){if(G.ovAct){ovAnswer(false);return}resetHot();G.cool=performance.now()+600;toast('Seleção cancelada.')}
+const hud=m=>{const h=$('#phhud');if(h)h.textContent=m};
+
+/* ---- Painel ao vivo (números e estado) ---- */
+function gzui(){const n=Date.now();if(n-G.ui<120)return;G.ui=n;
+  const [l,c]=TRK[trackState()];
+  document.querySelectorAll('.trk').forEach(e=>{e.className='pill trk '+c;e.lastElementChild.textContent=l});
+  document.querySelectorAll('.trkv').forEach(e=>e.textContent=l);
+  const v=G.valid&&!paused,set=(k,t)=>document.querySelectorAll(`[data-gv="${k}"]`).forEach(e=>e.textContent=t);
+  set('x',v?Math.round(clamp(G.x)*100)+'%':'—');set('y',v?Math.round(clamp(G.y)*100)+'%':'—');set('c',v?Math.round(G.conf*100)+'%':'—');
+  set('t',G.hot?(G.hot.dataset.label||G.hot.textContent.trim()).replace(/\s+/g,' ').slice(0,28)||'—':'—')}
+
+/* ---- Liga a área de olhar da tela atual ---- */
+function bindSurface(){
+  const s=$('.gzs');device.setPointer(null);G.had=false;G.valid=false;G.hot=null;clearTimeout(G.ovT);G.ovAct=null;
+  G.surf=s||null;G.kind=s?s.dataset.kind:'';G.cur=null;if(!s)return;
+  const cur=document.createElement('div');cur.className='gcursor';cur.hidden=true;cur.innerHTML='<i></i>';s.append(cur);G.cur=cur;
+  /* SIMULAÇÃO: o olhar é a posição do mouse ou do dedo sobre a área */
+  const pt=e=>{const r=s.getBoundingClientRect();device.setPointer({x:clamp((e.clientX-r.left)/r.width),y:clamp((e.clientY-r.top)/r.height)})};
+  s.addEventListener('pointermove',pt);s.addEventListener('pointerdown',pt);
+  s.addEventListener('pointerleave',()=>device.setPointer(null));s.addEventListener('pointercancel',()=>device.setPointer(null));
+  s.addEventListener('pointerup',e=>{if(e.pointerType==='touch')device.setPointer(null)});
+  drawBody()}
+function drawBody(){
+  if(G.kind==='phone'){const b=$('#phb');if(!b)return;b.innerHTML=phScreen();b.scrollTop=0;requestAnimationFrame(scrollBtns)}
+  if(G.kind==='kbd')kbDraw()}
+function scrollBtns(){const b=$('#phb');if(!b)return;const off=b.scrollHeight<=b.clientHeight+2;document.querySelectorAll('.ph-side').forEach(x=>x.hidden=off)}
+
+/* ===== Celular de demonstração ===== */
+let P={stack:['home'],play:false,track:0,gone:{}};
+const resetPhone=()=>{P={stack:['home'],play:false,track:0,gone:{}}};
+const CONV=[['Ana','Chegando em 10 minutos.'],['Pedro','Você viu o horário da reunião?'],['Mãe','Já tomou café?'],['Clara','Foto linda! Onde foi?'],['Lucas','Amanhã o jogo é às 19 h.'],['Dona Rita','A encomenda chegou.'],['Time','Reunião adiada para sexta.']];
+const PLACES=[['Padaria Central','350 m · aberta agora'],['Farmácia Vida','800 m · aberta até 22 h'],['Parque Municipal','1,2 km'],['Biblioteca','1,8 km · fecha às 18 h']];
+const TRACKS=['Manhã tranquila','Vento leve','Horizonte'];
+const PNAME={mensagens:'Mensagens',thread:'a conversa',musica:'Música',fotos:'Fotos',foto:'a foto',mapas:'Mapas',lugar:'o lugar',menu:'o menu'};
+const APPS=[['mensagens','Mensagens'],['musica','Música'],['fotos','Fotos'],['mapas','Mapas']];
+function phScreen(){const [s,n]=P.stack[P.stack.length-1].split(':'),i=+n;
+  const it=(act,h,x='')=>`<button class="ph-item" data-gz data-act="${act}" ${x}>${h}</button>`;
+  const head=t=>`<h3 class="ph-h">${t}</h3>`;
+  if(s==='home')return `${head('Início')}<div class="apps">${APPS.map(([k,l])=>it('go:'+k,`${icon(k)}${l}`,`data-label="${l}"`)).join('')}</div><div class="ph-item" style="cursor:default"><b>Hoje</b><br><span class="small mute">${CONV.length-Object.keys(P.gone).length} conversas · 4 fotos novas</span></div>`;
+  if(s==='mensagens')return head('Mensagens')+CONV.map((c,k)=>P.gone[k]?'':it('go:thread:'+k,`<b>${c[0]}</b><br><span class="small mute">${c[1]}</span>`,`data-label="Conversa com ${c[0]}"`)).join('');
+  if(s==='thread')return `${head(CONV[i][0])}<div class="ph-item"><span class="small mute">${CONV[i][0]} diz:</span><br>${CONV[i][1]}</div>${it('reply','Resposta rápida: “Já te respondo”','data-confirm="Enviar a resposta rápida?" data-label="Responder"')}${it('del:'+i,'Excluir conversa',`data-confirm="Excluir a conversa com ${CONV[i][0]}?" data-label="Excluir conversa"`)}`;
+  if(s==='musica')return `${head('Música')}<div class="eq ${P.play?'on':''}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ph-item" style="text-align:center;cursor:default"><b>${TRACKS[P.track]}</b><br><span class="small mute">${P.play?'Tocando (simulado)':'Pausada'}</span></div>${it('play',P.play?'Pausar':'Tocar','data-label="Tocar ou pausar"')}${it('next','Próxima faixa')}`;
+  if(s==='fotos')return `${head('Fotos')}<div class="ph-grid2">${[0,1,2,3,4,5].map(k=>`<button class="ph-item thumbbtn" data-gz data-act="go:foto:${k}" data-label="Foto ${k+1}" aria-label="Foto ${k+1}"><span class="thumb" style="filter:hue-rotate(${k*40}deg)"></span></button>`).join('')}</div>`;
+  if(s==='foto')return `${head('Foto '+(i+1))}<div class="thumb" style="height:170px;filter:hue-rotate(${i*40}deg)"></div>${it('share','Compartilhar','data-confirm="Compartilhar esta foto?" data-label="Compartilhar"')}`;
+  if(s==='mapas')return head('Mapas')+PLACES.map((p,k)=>it('go:lugar:'+k,`<b>${p[0]}</b><br><span class="small mute">${p[1]}</span>`,`data-label="${p[0]}"`)).join('');
+  if(s==='lugar')return `${head(PLACES[i][0])}<svg viewBox="0 0 200 90" style="width:100%;border-radius:10px;background:var(--soft)" role="img" aria-label="Mapa simples"><path d="M0 60h200M50 0v90M130 0v90M0 25l200 20" stroke="#b794ff" stroke-width="2" fill="none"/><circle cx="130" cy="42" r="7" fill="#6a2fe0"/></svg><p class="small mute">${PLACES[i][1]}</p>${it('route','Iniciar rota',`data-confirm="Iniciar rota até ${PLACES[i][0]}?" data-label="Iniciar rota"`)}`;
+  if(s==='menu')return `${head('Menu')}${it('home','Voltar ao início')}${it('pause','Pausar rastreamento','data-confirm="Pausar o rastreamento do olhar?" data-label="Pausar rastreamento"')}${it('back','Fechar menu')}`;
+  return ''}
+function phAct(k,a,b){const top=P.stack[P.stack.length-1].split(':')[0];let m='',dir=1;
+  if(k==='go'){if(a==='menu'&&top==='menu')return phAct('back');P.stack.push(b!==undefined?a+':'+b:a);m='Abriu '+(PNAME[a]||a)}
+  else if(k==='back'){if(P.stack.length>1){P.stack.pop();m='Voltou';dir=-1}else m='Você já está no início'}
+  else if(k==='home'){P.stack=['home'];m='Foi para o início';dir=-1}
+  else if(k==='play'){P.play=!P.play;m=P.play?'Música tocando':'Música pausada'}
+  else if(k==='next'){P.track=(P.track+1)%TRACKS.length;m='Próxima faixa: '+TRACKS[P.track]}
+  else if(k==='reply')m='Resposta rápida enviada (simulada)';
+  else if(k==='del'){P.gone[+a]=true;P.stack.pop();m='Conversa excluída (simulado)';dir=-1}
+  else if(k==='share')m='Foto compartilhada (simulado)';
+  else if(k==='route')m='Rota iniciada (simulado)';
+  else if(k==='pause'){paused=true;log('Rastreamento pausado pelo menu do celular');render();toast('Rastreamento pausado. Toque em Retomar para continuar.');return}
+  drawBody();hud(m);move($('#phb'),[{opacity:0,transform:`translateX(${dir*26}px)`},{opacity:1,transform:'none'}],260)}
+
+/* ===== Teclado virtual (Comunicação) ===== */
+const K={text:''};
+const KROWS=['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'];
+const WORDS='olá obrigado obrigada por favor preciso de ajuda água comida banheiro remédio quero tenho estou bem mal cansado cansada frio calor sede fome dor casa hoje amanhã agora depois aqui ali sim não talvez você vocês nós eu ele ela família amigo amiga médico telefone ligar mensagem música luz janela porta cadeira cama quarto sala cozinha chegar sair esperar venha vamos tudo certo bom dia boa tarde noite'.split(' ');
+const kbShift=()=>K.text===''||/[.!?]\s$/.test(K.text);
+function sugg(){const w=(K.text.match(/(\S*)$/)||['',''])[1].toLowerCase();
+  if(w)return WORDS.filter(x=>x.startsWith(w)&&x!==w).slice(0,3);
+  return K.text.trim()===''?['Olá','Preciso','Obrigado']:['de','que','para']}
+const msgList=()=>S.messages.slice(0,5).map(m=>`<div class="item"><span class="grow">${esc(m.text)}</span><span class="small mute">${when(m.t)}</span></div>`).join('')||'<p class="mute">As mensagens enviadas aparecem aqui. Nada é enviado de verdade.</p>';
+function kbDraw(){const t=$('#kbt');if(!t)return;
+  t.innerHTML=(K.text?esc(K.text):'<span class="mute">Olhe para as letras para escrever…</span>')+'<i class="caret"></i>';
+  const sh=kbShift();document.querySelectorAll('.key[data-ch]').forEach(k=>{const c=k.dataset.ch;k.textContent=sh&&/[a-z]/.test(c)?c.toUpperCase():c});
+  const s=$('#kbs');if(s)s.innerHTML=S.prefs.suggest?(sugg().map(w=>`<button class="sug" data-gz data-act="sug:${esc(w)}" data-label="Sugestão ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small mute">Sem sugestões para esta palavra.</span>'):'<span class="small mute">Sugestões desligadas.</span>';
+  const ml=$('#msglist');if(ml)ml.innerHTML=msgList()}
+function kbAct(k,a){
+  if(k==='key'){if(K.text.length<160)K.text+=(kbShift()&&/[a-z]/.test(a)?a.toUpperCase():a)}
+  else if(k==='space'){if(K.text&&!/\s$/.test(K.text))K.text+=' '}
+  else if(k==='bksp')K.text=K.text.slice(0,-1);
+  else if(k==='clear')K.text='';
+  else if(k==='sug'){const base=K.text.replace(/\S*$/,''),sh=base===''||/[.!?]\s$/.test(base);K.text=base+(sh?a[0].toUpperCase()+a.slice(1):a)+' '}
+  else if(k==='send'){const m=K.text.trim();if(!m)return;S.messages.unshift({t:Date.now(),text:m});S.messages=S.messages.slice(0,20);S.counts.msgs++;if(curSess)curSess.msgs++;K.text='';log('Mensagem escrita com o olhar (simulada)');toast('Mensagem enviada (simulada)');save()}
+  kbDraw()}
+
+/* ===== Calibração ===== */
+let calRun=0,fitT=null;
+function paintDot(pt,p,label){const d=$('#cdot');if(d){d.hidden=false;d.style.left=pt[0]*100+'%';d.style.top=pt[1]*100+'%';d.style.setProperty('--p',p)}const m=$('#calmsg');if(m)m.textContent=label}
+async function collectPt(pt,me,label){
+  const N=CAL.auto?14:30,buf=[];paintDot(pt,0,label);
+  if(CAL.auto)device.setAuto({x:pt[0],y:pt[1]});
+  await wait(CAL.auto?320:250);
+  while(buf.length<N){
+    if(me!==calRun)return null;
+    await wait(40);
+    const g=G.raw,t=device.truth;
+    if(G.kind==='cal'&&g&&g.valid&&t&&Math.hypot(t.x-pt[0],t.y-pt[1])<.16)buf.push(g);else buf.shift();
+    paintDot(pt,buf.length/N*100,label)}
+  paintDot(pt,100,label);await wait(150);
+  return{tx:pt[0],ty:pt[1],rx:buf.reduce((a,g)=>a+g.x,0)/N,ry:buf.reduce((a,g)=>a+g.y,0)/N}}
+function stopCal(){calRun++;CAL.run=false;device.setAuto(null)}
+async function startCal(auto){if(CAL.run||CAL.busy||!connected())return false;const me=++calRun;CAL.run=true;CAL.auto=!!auto;CAL.step=1;render();
+  const pts=[];
+  for(let i=0;i<CAL_PTS.length;i++){const m=await collectPt(CAL_PTS[i],me,`Ponto ${i+1} de ${CAL_PTS.length}: olhe para o círculo`);if(!m){if(me===calRun)stopCal();return false}pts.push(m)}
+  const ax=fitAxis(pts,'tx'),ay=fitAxis(pts,'ty');device.setAuto(null);CAL.run=false;
+  if(!ax||!ay){toast('Não foi possível calcular. Tente de novo.');render();return false}
+  S.calib={ax,ay,t:Date.now(),err:null};CAL.step=2;CAL.res=null;render();toast('Pontos gravados. Agora confira a precisão.');return true}
+async function startVerify(auto){if(CAL.run||CAL.busy||!connected()||!S.calib)return false;const me=++calRun;CAL.run=true;CAL.auto=!!auto;CAL.step=2;render();
+  const rows=[];
+  for(let i=0;i<VER_PTS.length;i++){const m=await collectPt(VER_PTS[i],me,`Ponto ${i+1} de ${VER_PTS.length}: confira o cursor`);if(!m){if(me===calRun)stopCal();return false}
+    const c=cal({x:m.rx,y:m.ry});rows.push({t:VER_PTS[i],dr:Math.hypot(m.rx-m.tx,m.ry-m.ty)*100,dc:Math.hypot(c.x-m.tx,c.y-m.ty)*100})}
+  device.setAuto(null);CAL.run=false;
+  const avg=k=>rows.reduce((a,r)=>a+r[k],0)/rows.length,before=avg('dr'),after=avg('dc');
+  S.calib.err=after;S.calib.before=before;S.calibs.unshift({t:Date.now(),before:+before.toFixed(1),after:+after.toFixed(1)});S.calibs=S.calibs.slice(0,30);
+  CAL.res={rows,before,after};CAL.step=3;log(`Calibração concluída: erro de ${after.toFixed(1)}% (${calQ(after)[0]})`);save();render();
+  notify('nCalib',`Calibração concluída: ${calQ(after)[0].toLowerCase()}`);beep(740);return true}
+function fitCheck(){if(CAL.busy||CAL.run||!connected())return;CAL.busy=true;CAL.p=0;render();const s=Date.now();
+  fitT=setInterval(()=>{CAL.p=Math.min(100,(Date.now()-s)/2200*100);const r=$('#ring');if(r)r.style.setProperty('--p',CAL.p);
+    if(CAL.p>=100){clearInterval(fitT);CAL.busy=false;CAL.fit=true;log('Óculos ajustados: dois olhos detectados (simulado)');render()}},60)}
+function cancelFit(){clearInterval(fitT);if(CAL.busy){CAL.busy=false;CAL.p=0}}
+function cancelCal(){stopCal();cancelFit();if(tab==='calibracao')render()}
+
+/* ===== Demonstração automática: o app move o olhar simulado sozinho ===== */
+let tourRun=0;
+function stopAuto(){tourRun++;G.dwellO=0;device.setAuto(null)}
+async function lookAt(sel,alive,hold=3400){const t0=Date.now();let el;
+  while(!(el=$(sel))&&Date.now()-t0<1500){await wait(100);if(!alive())return false}
+  if(!el||!G.surf)return false;
+  const r=G.surf.getBoundingClientRect(),b=el.getBoundingClientRect();
+  device.setAuto({x:clamp((b.left+b.width/2-r.left)/r.width),y:clamp((b.top+b.height/2-r.top)/r.height)});
+  const f=G.lastFire,t1=Date.now();
+  while(G.lastFire===f&&Date.now()-t1<hold){await wait(80);if(!alive())return false}
+  return G.lastFire!==f}
+async function autoTour(steps,alive0){if(!S.calib){toast('Calibre os óculos antes de usar a demonstração automática.');return}
+  const me=++tourRun,alive=()=>me===tourRun&&connected()&&!paused&&(!alive0||alive0());G.dwellO=700;
+  for(const s of steps){if(!alive())break;await lookAt(s,alive)}
+  if(me===tourRun){stopAuto();if(tab==='controle'||tab==='comunicacao')render()}}
+const PH_TOUR=['[data-act="go:mensagens"]','[data-act="go:thread:0"]','[data-act="back"]','[data-act="back"]','[data-act="go:musica"]','[data-act="play"]','[data-act="home"]','[data-act="go:fotos"]','[data-act="go:foto:1"]','[data-act="home"]'];
+const KB_TOUR=['[data-act="key:o"]','[data-act="key:l"]','#kbs [data-act^="sug:"]','[data-act="send"]','[data-ov="yes"]'];
+function stats(days){const lim=Date.now()-days*864e5,h=S.sessions.filter(x=>x.t>lim),sec=h.reduce((a,x)=>a+x.dur,0),wq=h.filter(x=>x.q!=null);
+  return{h,n:h.length,sec,q:wq.length?Math.round(wq.reduce((a,x)=>a+x.q,0)/wq.length):0,det:h.length?Math.round(h.reduce((a,x)=>a+(x.det||0),0)/h.length):0,sel:h.reduce((a,x)=>a+(x.sel||0),0),msgs:h.reduce((a,x)=>a+(x.msgs||0),0),cal:S.calibs.filter(x=>x.t>lim).length}}
 const dayKey=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-const kpi=(l,v,s)=>{const long=String(v).replace(/<[^>]+>/g,'').length>6;return `<div class="card" style="gap:2px"><span class="small mute">${l}</span><span class="big" ${long?'style="font-size:1.4em"':''}>${v}</span><span class="small mute">${s}</span></div>`};
-const headband=on=>`<svg viewBox="0 0 320 210" style="width:100%;max-width:340px;margin:auto" role="img" aria-label="Ilustração conceitual da tiara">
-<g fill="none" stroke="#b794ff" stroke-width="1" opacity=".35"><ellipse cx="160" cy="112" rx="150" ry="80"/><ellipse cx="160" cy="112" rx="118" ry="60"/><path d="M60 150l50-45 50 28 50-55 55 45M110 105l15-40 85 13"/></g>
-<path d="M55 160C45 45 120 30 160 30s115 15 105 130" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M62 150C58 55 125 40 160 40s102 15 98 110" fill="none" stroke="#9d6bff" stroke-width="4"/>
-<g fill="#7b3ff2" stroke="#fff" stroke-width="3"><rect x="37" y="138" width="34" height="46" rx="16"/><rect x="249" y="138" width="34" height="46" rx="16"/></g>
-<g fill="${on?'#6fffc4':'#8d80b5'}"><circle cx="92" cy="62" r="6"/><circle cx="160" cy="35" r="6"/><circle cx="228" cy="62" r="6"/></g></svg>`;
+const kpi=(l,v,s)=>{const long=String(v).replace(/<[^>]+>/g,'').length>6;return `<div class="card" style="gap:2px"><span class="small mute">${l}</span><span class="big" ${long?'style="font-size:1.25em"':''}>${v}</span><span class="small mute">${s}</span></div>`};
+const glasses=on=>`<svg viewBox="0 0 320 210" style="width:100%;max-width:340px;margin:auto" role="img" aria-label="Ilustração conceitual dos óculos Nexview">
+<g fill="none" stroke="#b794ff" stroke-width="1" opacity=".35"><ellipse cx="160" cy="108" rx="150" ry="80"/><ellipse cx="160" cy="108" rx="118" ry="60"/></g>
+<g fill="#9d6bff" fill-opacity=".14" stroke="#fff" stroke-width="7" stroke-linejoin="round"><rect x="34" y="66" width="108" height="76" rx="30"/><rect x="178" y="66" width="108" height="76" rx="30"/></g>
+<path d="M142 90q18-12 36 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<path d="M34 88L8 74M286 88l26-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<g class="eyes"><g class="pupil"><circle cx="88" cy="104" r="15" fill="#9d6bff" stroke="#fff" stroke-width="2"/><circle cx="88" cy="104" r="6" fill="#1b0b45"/></g><g class="pupil"><circle cx="232" cy="104" r="15" fill="#9d6bff" stroke="#fff" stroke-width="2"/><circle cx="232" cy="104" r="6" fill="#1b0b45"/></g></g>
+<g class="cams" fill="${on?'#6fffc4':'#8d80b5'}"><circle class="cam" cx="62" cy="136" r="4.5"/><circle class="cam" cx="114" cy="136" r="4.5"/><circle class="cam" cx="206" cy="136" r="4.5"/><circle class="cam" cx="258" cy="136" r="4.5"/></g></svg>`;
 
 const V={};
-let act=0; /* 0 parado · 1 procurando · 2 tiara encontrada · 3 conectando */
-const searchView=()=>{const T_=[['Procurando sua tiara…','Buscando dispositivos por perto. Deixe a tiara ligada e próxima.'],['Tiara encontrada','MinCells One · sinal forte. Preparando a conexão.'],['Conectando…','Estabelecendo a conexão com a MinCells One.']][act-1];
+let act=0; /* 0 parado · 1 procurando · 2 óculos encontrados · 3 conectando */
+const searchView=()=>{const T_=[['Procurando seus óculos…','Buscando dispositivos por perto. Deixe os óculos ligados e próximos.'],['Óculos encontrados','Nexview (simulado) · sinal forte. Preparando a conexão.'],['Conectando…','Estabelecendo a conexão com os óculos Nexview.']][act-1];
 return `<section class="card hero search" style="display:flex"><div class="radar" aria-hidden="true"><i></i><i></i><i></i>${LOGO}${act>1?'<b></b>':''}</div><div role="status"><h1>${T_[0]}</h1><p class="mute">${T_[1]}</p></div><div class="bar" style="width:min(320px,100%)"><span style="width:${[30,65,90][act-1]}%"></span></div><span class="small mute">Busca de teste (simulada)</span>${act<3?'<button class="btn ghost" data-a="cancelact">Cancelar</button>':''}</section>`};
+
+const padCard=()=>`<section class="card"><div class="row between"><h2>Teste do olhar</h2><span class="pill">Dados simulados</span></div><div class="gzs padsurf" data-kind="pad" aria-label="Área de teste do olhar"><span class="padhint">Mova o mouse, ou arraste o dedo, para simular o olhar.</span></div><div class="row between small"><span>X <b data-gv="x">—</b></span><span>Y <b data-gv="y">—</b></span><span>Confiança <b data-gv="c">—</b></span>${trkPill()}</div></section>`;
+
 V.inicio=()=>{const nm=esc(S.user.name.split(' ')[0]);
 if(!connected()){if(act)return searchView();const wait=device.state==='connecting';return `
-<section class="card hero"><div class="col"><h1>Olá, ${nm}.<br>Ative o seu MinCells.</h1><p class="mute">O MinCells está inativo. Ative a tiara de demonstração para liberar todas as funções.</p>${devErr?`<p role="alert">${esc(devErr)}</p>`:''}<div class="row"><button class="btn" data-a="quick" ${wait?'disabled':''}>${wait?'Ativando…':'Ativar MinCells'}</button><button class="btn ghost" data-a="demo" ${wait?'disabled':''}>Demonstração guiada</button></div></div>${headband(false)}</section>`}
-const lv=S.training.level;return `
-<section class="card hero"><div class="col"><h1>Olá, ${nm}.<br>Sua tiara está pronta.</h1><p class="mute">${esc(device.device.name)} conectada, com bateria em ${device.battery}%.</p><div class="row"><button class="btn" data-a="nav" data-id="treinamento">Treinar agora</button><button class="btn ghost" data-a="demo">Demonstração guiada</button></div></div>${headband(true)}</section>
+<section class="card hero"><div class="col"><h1>Olá, ${nm}.<br>Ative o seu Nexview.</h1><p class="mute">O Nexview está inativo. Ative os óculos de demonstração para liberar todas as funções.</p>${devErr?`<p role="alert">${esc(devErr)}</p>`:''}<div class="row"><button class="btn" data-a="quick" ${wait?'disabled':''}>${wait?'Ativando…':'Ativar Nexview'}</button><button class="btn ghost" data-a="demo" ${wait?'disabled':''}>Demonstração guiada</button></div></div>${glasses(false)}</section>`}
+const c=S.calib;return `
+<section class="card hero"><div class="col"><h1>Olá, ${nm}.<br>Seus óculos estão prontos.</h1><p class="mute">${esc(device.device.name)} conectado. Bateria: ${batt()}. ${c?'Calibração feita.':'Falta calibrar os óculos.'}</p><div class="row"><button class="btn" data-a="nav" data-id="controle">Iniciar controle pelo olhar</button><button class="btn ghost" data-a="nav" data-id="calibracao">${c?'Calibrar de novo':'Calibrar óculos'}</button><button class="btn ghost" data-a="demo">Demonstração guiada</button></div></div>${glasses(true)}</section>
 <div class="g4" id="kpis">${kpis()}</div>
-<div class="row">${[['dispositivo','Dispositivo'],['treinamento','Treinar'],['atividades','Ver relatório'],['personalizacao','Ajustar']].map(([k,l])=>`<button class="btn ghost" data-a="nav" data-id="${k}">${l}</button>`).join('')}<button class="btn ghost" data-a="pause">${paused?'Retomar leitura':'Pausar leitura'}</button></div>
-<div class="grid">${signalCard()}<div class="col"><section class="card"><h2>Sugestão do assistente</h2><p>${lv<80?`Seu nível de treino está em ${lv}%. Uma nova rodada de treino pode ajudar o sistema a reconhecer melhor o seu padrão.`:`Seu nível de treino está em ${lv}%, um bom resultado. Acompanhe a evolução em Atividades.`}</p><div><button class="btn" data-a="nav" data-id="${lv<80?'treinamento':'atividades'}">${lv<80?'Ir para Treinamento':'Ver Atividades'}</button></div></section><section class="card"><h2>Sessões recentes</h2><div class="list">${recent()}</div></section></div></div>`};
-const kpis=()=>{const d=stats(1),today=S.sessions.filter(x=>dayKey(x.t)===dayKey(Date.now())).reduce((a,x)=>a+x.dur,0);
-  return kpi('Bateria',device.battery+'%','MinCells One')+kpi('Sessões em 24 h',d.n,'inclui exemplos')+kpi('Tempo de uso hoje',fmtDur(today),'inclui exemplos')+kpi('Nível de treino',S.training.level+'%','simulado')};
-const sessRow=x=>`<div class="item"><span class="grow"><b>${when(x.t)}</b>${x.demo?' <span class="small mute">· exemplo</span>':''}<br><span class="small mute">${fmtDur(x.dur)} de uso</span></span><span class="pill ${qcls(x.q)}"><i></i>Sinal ${x.q}%</span></div>`;
-const recent=()=>S.sessions.slice(0,4).map(sessRow).join('')||'<p class="mute">Sem sessões ainda. Elas aparecem quando você desconecta a tiara.</p>';
+<div class="row">${[['dispositivo','Dispositivo'],['comunicacao','Comunicação'],['atividades','Ver relatório'],['personalizacao','Ajustar']].map(([k,l])=>`<button class="btn ghost" data-a="nav" data-id="${k}">${l}</button>`).join('')}<button class="btn ghost" data-a="pause">${paused?'Retomar rastreamento':'Pausar rastreamento'}</button></div>
+<div class="grid">${padCard()}<div class="col"><section class="card"><h2>Resumo dos óculos</h2><div class="list">${[['Nome',esc(device.device.name)],['Conexão','Bluetooth (simulado)'],['Bateria',batt()],['Calibração',c?`erro de ${c.err==null?'—':c.err.toFixed(1)+'%'}`:'pendente']].map(([a,b])=>`<div class="item"><span class="mute">${a}</span><b>${b}</b></div>`).join('')}</div></section><section class="card"><h2>Atividades recentes</h2><div class="list">${recent()}</div></section></div></div>`};
+const kpis=()=>{const c=S.calib;
+  return kpi('Conexão','Ativa','Bluetooth simulado')+kpi('Rastreamento','<span class="trkv"></span>','olhar simulado')+kpi('Bateria',batt(),esc(device.device.name))+kpi('Calibração',c?'Feita':'Pendente',c&&c.err!=null?`erro de ${c.err.toFixed(1)}%`:'calibre os óculos')};
+const sessRow=x=>`<div class="item"><span class="grow"><b>${when(x.t)}</b>${x.demo?' <span class="small mute">· exemplo</span>':''}<br><span class="small mute">${fmtDur(x.dur)} de uso · ${x.sel||0} seleções${x.msgs?` · ${x.msgs} mensagens`:''}</span></span>${x.q==null?'<span class="pill"><i></i>Sem olhar</span>':`<span class="pill ${qcls(x.q)}"><i></i>Confiança ${x.q}%</span>`}</div>`;
+const calRow=x=>{const q=calQ(x.after);return `<div class="item"><span class="grow"><b>Calibração · ${when(x.t)}</b>${x.demo?' <span class="small mute">· exemplo</span>':''}<br><span class="small mute">Erro ${x.before}% → ${x.after}%</span></span><span class="pill ${q[1]}"><i></i>${q[0]}</span></div>`};
+const recent=()=>[...S.sessions.slice(0,4).map(x=>({t:x.t,h:sessRow(x)})),...S.calibs.slice(0,3).map(x=>({t:x.t,h:calRow(x)}))].sort((a,b)=>b.t-a.t).slice(0,4).map(x=>x.h).join('')||'<p class="mute">Sem atividades ainda. Elas aparecem quando você usa os óculos.</p>';
 
-V.dispositivo=()=>{const on=connected(),st=device.state;return `<h1>Dispositivo</h1><div class="grid">
-<section class="card"><div class="row between"><h2>${on?esc(device.device.name):'Nenhuma tiara conectada'}</h2><span class="pill ${on?'ok':st==='connecting'?'warn':''}"><i></i>${on?'Conectada':st==='connecting'?'Conectando…':'Desconectada'}</span></div>
-${on?`<div class="row between"><span>Bateria</span><b>${device.battery}%</b></div><div class="bar"><span style="width:${device.battery}%;background:var(--${device.battery<20?'bad':'ok'})"></span></div><p class="small mute">ID ${device.device.id} · sinal Bluetooth forte (simulado)</p><div class="row"><button class="btn danger" data-a="disconnect">Desconectar</button><button class="btn ghost" data-a="nav" data-id="treinamento">Treinar</button></div>`:'<p class="mute">Procure dispositivos próximos para conectar.</p>'}</section>
+V.dispositivo=()=>{const on=connected(),st=device.state,c=S.calib;return `<h1>Dispositivo</h1><div class="grid">
+<section class="card"><div class="row between"><h2>${on?esc(device.device.name):'Nenhum óculos conectado'}</h2><span class="pill ${on?'ok':st==='connecting'?'warn':''}"><i></i>${on?'Conectado':st==='connecting'?'Conectando…':'Desconectado'}</span></div>
+<div class="hero" style="grid-template-columns:1fr;border-radius:16px;padding:14px">${glasses(on)}</div>
+${on?`<div class="row between"><span>Rastreamento ocular</span><span class="pill trk"><i></i><span></span></span></div><div class="row between"><span>Bateria</span><b>${batt()}</b></div>${device.battery!=null?`<div class="bar"><span style="width:${device.battery}%;background:var(--${device.battery<20?'bad':'ok'})"></span></div>`:''}<p class="small mute">ID ${esc(device.device.id)} · sinal Bluetooth forte (simulado)</p><div class="row"><button class="btn danger" data-a="disconnect">Desconectar</button><button class="btn ghost" data-a="nav" data-id="calibracao">Calibrar</button></div>`:'<p class="mute">Procure dispositivos próximos para conectar.</p>'}</section>
 <section class="card"><div class="row between"><h2>Dispositivos disponíveis</h2><button class="btn" data-a="scan" ${scanning?'disabled':''}>${scanning?'Procurando…':'Procurar'}</button></div>
-${devErr?`<p style="color:var(--bad)" role="alert">${esc(devErr)}</p>`:''}<div class="list">${found?found.map(d=>`<div class="item"><span class="grow"><b>${d.name}</b><br><span class="small mute">${d.id} · sinal ${d.rssi>-60?'forte':'médio'}${d.battery?' · bateria '+d.battery+'%':''}</span></span>${on&&device.device.id===d.id?'<span class="pill ok"><i></i>Em uso</span>':`<button class="btn ghost" data-a="connect" data-id="${d.id}" ${st==='connecting'?'disabled':''}>${d.ok?'Conectar':'Tentar conectar'}</button>`}</div>`).join(''):'<p class="mute">Toque em Procurar. A lista exibida é simulada.</p>'}</div></section>
-<section class="card"><h2>MinCells One</h2><p class="small mute">Modelo de exemplo. As informações abaixo são ideias que ainda precisam ser testadas na tiara real.</p><div class="list">${[['Formato','Tiara vestível ajustável'],['Sensores','3 sensores de exemplo'],['Conexão','Bluetooth (planejado)'],['Versão','Teste 0.1']].map(([a,b])=>`<div class="item"><span class="mute">${a}</span><b>${b}</b></div>`).join('')}</div></section>
-<section class="card"><h2>Como a informação circula</h2>${pipeline()}<h3>Ligação com a tiara real</h3><p class="small mute">Hoje o app usa uma tiara de teste. Há uma base inicial para o Bluetooth, mas ainda faltam informações da tiara real e mais programação.</p></section></div>`};
-const pipeline=()=>'<ol style="margin:0;padding-left:20px" class="col"><li><b>Captar:</b> os sensores medem sinais do corpo.</li><li><b>Limpar:</b> o sistema reduz as interferências.</li><li><b>Comparar:</b> o sinal é comparado com o que foi treinado.</li><li><b>Mostrar:</b> o app exibe a qualidade do sinal e o nível de treino.</li></ol>';
+${devErr?`<p style="color:var(--bad)" role="alert">${esc(devErr)}</p>`:''}<div class="list">${found?found.map(d=>`<div class="item"><span class="grow"><b>${esc(d.name)}</b><br><span class="small mute">${d.id} · sinal ${d.rssi>-60?'forte':'médio'}${d.battery?' · bateria '+d.battery+'%':''}</span></span>${on&&device.device.id===d.id?'<span class="pill ok"><i></i>Em uso</span>':`<button class="btn ghost" data-a="connect" data-id="${d.id}" ${st==='connecting'?'disabled':''}>${d.ok?'Conectar':'Tentar conectar'}</button>`}</div>`).join(''):'<p class="mute">Toque em Procurar. A lista exibida é simulada.</p>'}</div></section>
+<section class="card"><div class="row between"><h2>Informações</h2><span class="pill">Dados simulados</span></div><div class="list">${[['Modelo','Nexview (protótipo)'],['Conexão','Bluetooth de baixa energia (planejado)'],['Rastreamento ocular',on?(paused?'Pausado':'Ativo'):'Inativo'],['Bateria',on?batt():'—'],['Calibração',on?(c?'Feita':'Pendente'):'—'],['Versão do app','Teste 0.2']].map(([a,b])=>`<div class="item"><span class="mute">${a}</span><b>${b}</b></div>`).join('')}</div><p class="small mute">As informações acima são exemplos. Elas ainda precisam ser confirmadas nos óculos reais.</p></section>
+<section class="card"><h2>Como a informação circula</h2>${pipeline()}<h3>Ligação com os óculos reais</h3><p class="small mute">Hoje o app usa óculos de teste. Existe um esqueleto para o Bluetooth, ainda não testado. Faltam o protocolo e o formato dos dados enviados pelos óculos. O Bluetooth pelo navegador funciona no Chrome e no Edge, mas não no Safari do iPhone. Para usar no iPhone será preciso um app nativo.</p></section></div>`};
+const pipeline=()=>'<ol style="margin:0;padding-left:20px" class="col"><li><b>Captar:</b> câmeras dos óculos observam os olhos.</li><li><b>Calcular:</b> o sistema estima para onde o olhar aponta (X e Y).</li><li><b>Ajustar:</b> a calibração corrige o erro dos óculos.</li><li><b>Mostrar:</b> o cursor segue o olhar e o item escolhido é destacado.</li></ol>';
 
-/* Treinamento */
-let T={step:0,p:0,msg:'',timer:null};
-const STEPS=['Colocar','Descansar','Praticar','Testar'];
-V.treinamento=()=>{const on=connected(),t=S.training;const done=[t.fit,t.base,t.reps>=5,!!t.last];let body;
- if(T.step===0)body=`<h2>1. Coloque a tiara</h2><p>Deixe a tiara firme e confortável. A posição certa dos sensores ainda será definida pela equipe.</p><div class="chips">${['Sensor 1','Sensor 2','Sensor 3'].map(n=>`<span class="pill ${t.fit?'ok':'warn'}"><i></i>${n}: ${t.fit?'pronto':'não conferido'}</span>`).join('')}</div>`;
- if(T.step===1)body='<h2>2. Fique em descanso</h2><p>Sente-se com conforto, respire normalmente e olhe para um ponto. Assim o sistema terá uma comparação. Aqui o teste é mais rápido.</p>';
- if(T.step===2)body=`<h2>3. Pratique 5 vezes</h2><p>Quando o círculo começar, faça o exercício de teste e repita sempre do mesmo jeito. A equipe vai definir qual exercício usar.</p><p class="mute">${t.reps} de 5 práticas feitas</p>`;
- if(T.step===3)body=`<h2>4. Faça o teste</h2><p>São 8 tentativas simuladas. A certeza mínima é ${threshold()}%.</p>${t.last?`<div class="row">${t.last.trials.map((v,i)=>`<span class="pill ${v>=t.last.th?'ok':'bad'}"><i></i>${i+1}: ${v}%</span>`).join('')}</div><p><b>${t.last.hits} de 8 reconhecidas.</b> Nível de treino: ${t.last.before}% → ${t.last.after}%. ${t.last.hits<6?'Pratique mais ou mude a sensibilidade.':'Bom resultado para continuar a demonstração.'}</p>`:''}`;
- const label=['Verificar sensores','Começar descanso','Praticar uma vez','Começar teste'][T.step];
- const need=[true,t.fit,t.fit&&t.base,t.reps>=5][T.step];
- return `<h1>Treinamento</h1><section class="card"><p class="mute">Treine o sistema para reconhecer o seu padrão de sinais.</p><div class="steps">${STEPS.map((s,i)=>`<button class="step ${i===T.step?'on':''} ${done[i]?'done':''}" style="background:none;border-width:4px 0 0;border-top-style:solid;text-align:left;cursor:pointer" data-a="step" data-id="${i}">${i+1}. ${s}</button>`).join('')}</div></section>
- <div class="grid"><section class="card">${body}<div class="ring" id="ring" style="--p:${T.p}"><div id="ringtxt">${busy?T.msg:done[T.step]?'Concluído':'Pronto'}</div></div>${!on?'<p style="color:var(--warn)">Conecte a tiara para treinar.</p><div><button class="btn" data-a="quick">Conectar tiara demo</button></div>':!need?'<p style="color:var(--warn)">Conclua a etapa anterior primeiro.</p>':''}<div class="row" style="justify-content:center"><button class="btn" data-a="train" ${!on||!need||busy?'disabled':''}>${label}</button>${busy?'<button class="btn ghost" data-a="cancel">Cancelar</button>':T.step<3&&done[T.step]?`<button class="btn ghost" data-a="step" data-id="${T.step+1}">Próxima etapa</button>`:''}</div></section>
- <div class="col">${signalCard()}<section class="card"><h2>Seu nível de treino</h2><span class="big">${t.level}%</span><div class="bar"><span style="width:${t.level}%"></span></div><p class="small mute">Valor simulado. Cada teste concluído aumenta o nível.</p></section></div></div>`};
-function timed(ms,msg,done){busy=true;T.msg=msg;T.p=0;render();const s=Date.now();T.timer=setInterval(()=>{if(!connected()){cancelTrain();toast('Treino interrompido: tiara desconectada');return}T.p=Math.min(100,(Date.now()-s)/ms*100);if(Math.random()<.1)device.burst=8;const r=$('#ring');if(r)r.style.setProperty('--p',T.p);if(T.p>=100){clearInterval(T.timer);busy=false;T.p=100;done();save();render()}},60)}
-function cancelTrain(){clearInterval(T.timer);busy=false;T.p=0;if(tab==='treinamento')render()}
-function trainStep(){const t=S.training;
- if(T.step===0)timed(2200,'Verificando…',()=>{t.fit=true;log('Sensores verificados')});
- if(T.step===1)timed(5000,'Mantenha-se relaxado',()=>{t.base=true;log('Etapa de descanso concluída')});
- if(T.step===2)timed(2800,'Faça agora',()=>{t.reps=Math.min(5,t.reps+1);toast(`Prática ${t.reps} de 5 concluída`)});
- if(T.step===3)timed(4000,'Testando…',()=>{const before=t.level;t.level=Math.min(97,t.level+Math.max(1,Math.round((97-t.level)*.35)));const trials=Array.from({length:8},()=>Math.round(Math.min(99,t.level+(Math.random()-.55)*18))),th=threshold(),hits=trials.filter(v=>v>=th).length;
-   t.last={before,after:t.level,trials,hits,th};t.sessions.unshift({t:Date.now(),hits,after:t.level});log(`Teste de treino: ${hits} de 8 reconhecidas`);beep(740);notify('nTrain','Treinamento concluído')})}
+/* Calibração */
+const SNAME=['Ajustar','Calibrar','Conferir','Resultado'];
+const pct=p=>Math.round(p[0]*100)+'%, '+Math.round(p[1]*100)+'%';
+V.calibracao=()=>{const on=connected(),c=S.calib,r=CAL.res,done=[CAL.fit,!!c,!!r,!!r],st=CAL.step;let body;
+ if(st===0)body=`<h2>1. Ajuste os óculos</h2><p>Coloque os óculos de forma firme e confortável e olhe para a frente. O app confere se os dois olhos estão sendo detectados.</p><div class="chips">${['Olho esquerdo','Olho direito'].map(n=>`<span class="pill ${CAL.fit?'ok':'warn'}"><i></i>${n}: ${CAL.fit?'detectado':'não conferido'}</span>`).join('')}</div><div class="ring" id="ring" style="--p:${CAL.p}"><div>${CAL.busy?'Verificando…':CAL.fit?'Concluído':'Pronto'}</div></div>`;
+ if(st===1)body=`<h2>2. Olhe para os pontos</h2><p>Cinco pontos aparecem, um de cada vez. Olhe para cada ponto até o círculo completar. No teste, aponte o mouse ou o dedo para o ponto.</p><p class="small mute">Se preferir, use “Calibrar sozinho”: o app simula o olhar por você.</p>`;
+ if(st===2)body=`<h2>3. Confira a precisão</h2><p>Olhe para 3 pontos novos. Agora o cursor aparece, já com o ajuste. O app mede o erro.</p>`;
+ if(st===3&&r){const q=calQ(r.after);body=`<h2>4. Resultado</h2><div class="row"><span class="pill ${q[1]}"><i></i>${q[0]}</span><b>Erro: ${r.before.toFixed(1)}% → ${r.after.toFixed(1)}%</b></div><p class="small mute">O erro é a distância média entre o cursor e o ponto, em % da largura da área. Quanto menor, melhor.</p><div class="tablewrap"><table><tr><th>Ponto</th><th>Posição</th><th>Sem ajuste</th><th>Calibrado</th></tr>${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${pct(x.t)}</td><td>${x.dr.toFixed(1)}%</td><td>${x.dc.toFixed(1)}%</td></tr>`).join('')}</table></div>${q[1]==='bad'?'<p style="color:var(--warn)">O erro ficou alto. Recalibre para melhorar.</p>':''}`}
+ if(st===3&&!r)body='<h2>4. Resultado</h2><p>Faça a conferência para ver o resultado.</p>';
+ const run=CAL.run,idle=!run&&!CAL.busy;
+ const btns=run?'<button class="btn ghost" data-a="calcancel">Cancelar</button>':st===0?`<button class="btn" data-a="fit" ${!on||CAL.busy?'disabled':''}>${CAL.busy?'Verificando…':'Verificar óculos'}</button>${CAL.busy?'<button class="btn ghost" data-a="calcancel">Cancelar</button>':CAL.fit?'<button class="btn ghost" data-a="cstep" data-id="1">Próxima etapa</button>':''}`:st===1?'<button class="btn" data-a="calstart">Começar calibração</button><button class="btn ghost" data-a="calauto">Calibrar sozinho</button>':st===2?'<button class="btn" data-a="calverify">Começar conferência</button><button class="btn ghost" data-a="calverifyauto">Conferir sozinho</button>':'<button class="btn" data-a="recal">Recalibrar</button><button class="btn ghost" data-a="nav" data-id="controle">Usar controle pelo olhar</button>';
+ const need=[true,CAL.fit,!!c,!!r][st];
+ return `<h1>Calibração</h1><section class="card"><p class="mute">A calibração ensina os óculos a saber exatamente para onde você está olhando.</p><div class="steps">${SNAME.map((s,i)=>`<button class="step ${i===st?'on':''} ${done[i]?'done':''}" style="background:none;border-width:4px 0 0;border-top-style:solid;text-align:left;cursor:pointer" data-a="cstep" data-id="${i}">${i+1}. ${s}</button>`).join('')}</div></section>
+ <div class="grid"><section class="card">${body}${!on?'<p style="color:var(--warn)">Conecte os óculos para calibrar.</p><div><button class="btn" data-a="quick">Conectar óculos demo</button></div>':!need?'<p style="color:var(--warn)">Conclua a etapa anterior primeiro.</p>':''}<div class="row" style="justify-content:center">${btns}</div></section>
+ <section class="card"><div class="row between"><h2>Área de calibração</h2><span class="pill">Dados simulados</span></div><div class="gzs calsurf" data-kind="cal" aria-label="Área de calibração"><div class="caldot" id="cdot" hidden></div></div><p class="small mute" id="calmsg" role="status">${run?'':'Mova o mouse ou o dedo aqui para ver o cursor. Antes de calibrar, ele fica deslocado de propósito.'}</p>
+ <div class="row between small"><span>Calibração: <b>${c?'feita':'pendente'}</b></span>${c&&c.err!=null?`<span>Erro: <b>${c.err.toFixed(1)}%</b></span>`:''}</div></section></div>`};
+
+/* Controle pelo olhar */
+const phoneHTML=()=>`<div class="phone"><div class="gzs ph-screen" data-kind="phone" aria-label="Celular de demonstração controlado pelo olhar"><div class="ph-top"><span>9:41</span><span>Nexview</span></div><div class="ph-main"><div class="ph-body" id="phb"></div><button class="ph-side ph-up" data-gz data-scroll="-1" data-label="Rolar para cima" aria-label="Rolar para cima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${I.cima}</svg></button><button class="ph-side ph-down" data-gz data-scroll="1" data-label="Rolar para baixo" aria-label="Rolar para baixo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${I.baixo}</svg></button></div><div class="ph-hud" id="phhud">Olhe para um item e espere o círculo completar.</div><div class="ph-nav"><button class="ph-nb" data-gz data-act="back" data-label="Voltar">Voltar</button><button class="ph-nb" data-gz data-act="home" data-label="Início">Início</button><button class="ph-nb" data-gz data-act="go:menu" data-label="Menu">Menu</button></div><div id="gzov" class="gzov"></div></div></div>`;
+const calWarn=()=>S.calib?'':`<section class="card" style="border-color:var(--warn)"><b>Os óculos ainda não foram calibrados.</b><p>Sem calibração, o cursor pode ficar deslocado do olhar.</p><div><button class="btn" data-a="nav" data-id="calibracao">Calibrar agora</button></div></section>`;
+const rngRow=(k,label,min,max,step)=>`<label class="f"><span class="row between"><span>${label}</span><b data-v="${k}">${fmtPref(k)}</b></span><input type="range" data-rng="${k}" min="${min}" max="${max}" step="${step}" value="${S.prefs[k]}"></label>`;
+const fmtPref=k=>k==='dwell'?(S.prefs.dwell/1000).toFixed(1).replace('.',',')+' s':k==='scroll'?['Lenta','Média','Rápida'][S.prefs.scroll-1]:S.prefs[k];
+V.controle=()=>`<h1>Controle pelo olhar</h1>${calWarn()}
+<div class="grid"><section class="card"><div class="row between"><h2>Celular de demonstração</h2><span class="pill">Dados simulados</span></div>${phoneHTML()}<p class="small mute">Aqui o olhar é simulado pelo mouse ou pelo dedo. Em um celular, mantenha o dedo parado sobre o item.</p></section>
+<div class="col"><section class="card"><div class="row between"><h2>Painel do olhar</h2>${trkPill()}</div><div class="list">${[['Olhar X','x'],['Olhar Y','y'],['Confiança','c'],['Item em foco','t']].map(([a,k])=>`<div class="item"><span class="mute">${a}</span><b data-gv="${k}">—</b></div>`).join('')}</div>
+${rngRow('dwell','Tempo para selecionar',600,2500,100)}${rngRow('scroll','Velocidade de rolagem',1,3,1)}<div class="list">${sw('confirm','Confirmar ações importantes','Pergunta antes de enviar, excluir, compartilhar ou pausar.')}</div>
+<div class="row"><button class="btn" data-a="pause">${paused?'Retomar rastreamento':'Pausar rastreamento'}</button><button class="btn ghost" data-a="cancelsel">Cancelar seleção</button><button class="btn ghost" data-a="tourphone">${G.dwellO?'Parar demonstração':'Mostrar sozinho'}</button></div></section>
+<section class="card"><h2>Como usar</h2><ol style="margin:0;padding-left:20px" class="col"><li>Mova o mouse (ou o dedo) sobre um item do celular.</li><li>O círculo do cursor vai enchendo.</li><li>Quando completar, o item é escolhido.</li><li>Para rolar, olhe para as setas à direita.</li></ol><p class="small mute">Piscar não seleciona, porque piscamos sem querer. O controle funciona só dentro deste celular de demonstração. Controlar outros aplicativos exigirá integração com os recursos de acessibilidade do Android ou do iOS.</p></section></div></div>`;
+
+/* Comunicação */
+const kbView=()=>`<div class="gzs kbsurf" data-kind="kbd" aria-label="Teclado virtual controlado pelo olhar"><div class="kb-text" id="kbt" aria-live="polite"></div><div class="kb-sug" id="kbs"></div><div class="kb-keys">${KROWS.map((r,i)=>`<div class="kb-row">${[...r].map(c=>`<button class="key" data-gz data-act="key:${c}" data-ch="${c}" data-label="Tecla ${c}">${c}</button>`).join('')}${i===3?'<button class="key wide" data-gz data-act="bksp" data-label="Apagar">Apagar</button>':''}</div>`).join('')}<div class="kb-row"><button class="key" data-gz data-act="key:," data-ch="," data-label="Vírgula">,</button><button class="key space" data-gz data-act="space" data-label="Espaço">Espaço</button><button class="key" data-gz data-act="key:." data-ch="." data-label="Ponto">.</button><button class="key" data-gz data-act="key:?" data-ch="?" data-label="Interrogação">?</button><button class="key send" data-gz data-act="send" data-confirm="Enviar esta mensagem?" data-label="Enviar">Enviar</button></div></div><div id="gzov" class="gzov"></div></div>`;
+V.comunicacao=()=>`<h1>Comunicação</h1>${calWarn()}
+<div class="grid"><section class="card"><div class="row between"><h2>Teclado virtual</h2><span class="pill">Dados simulados</span></div>${kbView()}<p class="small mute">Olhe para uma tecla e espere o círculo completar. Nada é enviado de verdade.</p></section>
+<div class="col"><section class="card"><div class="row between"><h2>Painel do olhar</h2>${trkPill()}</div><div class="list">${[['Confiança','c'],['Tecla em foco','t']].map(([a,k])=>`<div class="item"><span class="mute">${a}</span><b data-gv="${k}">—</b></div>`).join('')}</div>${rngRow('dwell','Tempo para selecionar',600,2500,100)}<div class="list">${sw('suggest','Sugestões de palavras','Mostra até 3 palavras acima do teclado.')}${sw('confirm','Confirmar ações importantes','Pergunta antes de enviar a mensagem.')}</div>
+<div class="row"><button class="btn" data-a="pause">${paused?'Retomar rastreamento':'Pausar rastreamento'}</button><button class="btn ghost" data-a="kbclear">Apagar texto</button><button class="btn ghost" data-a="cancelsel">Cancelar seleção</button><button class="btn ghost" data-a="tourkb">${G.dwellO?'Parar demonstração':'Digitar sozinho'}</button></div></section>
+<section class="card"><h2>Mensagens enviadas</h2><div class="list" id="msglist"></div></section></div></div>`;
 
 /* Atividades */
 let range=7,limit=8,selDay=null;
 V.atividades=()=>{const st=stats(range);const days=Array.from({length:range},(_,i)=>dayKey(Date.now()-(range-1-i)*864e5));
  const by=days.map(d=>({d,m:Math.ceil(S.sessions.filter(x=>dayKey(x.t)===d).reduce((a,x)=>a+x.dur,0)/60)})),max=Math.max(1,...by.map(x=>x.m));
- const rows=st.h.filter(x=>!selDay||dayKey(x.t)===selDay),sd=by.find(x=>x.d===selDay);
+ const rows=st.h.filter(x=>!selDay||dayKey(x.t)===selDay),sd=by.find(x=>x.d===selDay),ct=S.counts;
  return `<div class="row between"><h1>Atividades</h1><div class="chips">${[7,14].map(n=>`<button class="chip" data-a="range" data-id="${n}" aria-pressed="${range===n}">${n} dias</button>`).join('')}</div></div>
  <p class="small mute">Os registros marcados como “exemplo” são dados de demonstração. Suas sessões entram no mesmo relatório.</p>
- <div class="g4">${kpi('Sessões',st.n,`em ${range} dias`)}${kpi('Tempo de uso',fmtDur(st.sec),'no período')}${kpi('Qualidade média',st.q?st.q+'%':'—','do sinal (simulada)')}${kpi('Nível de treino',S.training.level+'%','agora')}</div>
+ <div class="g4">${kpi('Sessões de controle',st.n,`em ${range} dias`)}${kpi('Tempo de uso',fmtDur(st.sec),'no período')}${kpi('Confiança média',st.q?st.q+'%':'—','do rastreamento (simulada)')}${kpi('Calibrações',st.cal,`em ${range} dias`)}</div>
  <section class="card"><h2>Tempo de uso por dia</h2><div class="chart">${by.map(x=>`<button class="${x.d===selDay?'sel':''}" data-a="day" data-id="${x.d}" title="${x.d}: ${x.m} min" aria-label="${x.d}: ${x.m} minutos"><b>${x.m}</b><span style="height:${x.m/max*72}%"></span>${x.d.slice(0,2)}</button>`).join('')}</div><p class="small mute">${sd?`${sd.d}: ${sd.m} min de uso. Toque novamente para limpar o filtro.`:'Minutos de uso por dia. Toque em uma barra para filtrar as sessões.'}</p></section>
- <div class="grid"><section class="card"><h2>Testes de treino</h2><div class="list">${S.training.sessions.slice(0,6).map(x=>`<div class="item"><span class="grow"><b>${x.hits} de 8 reconhecidas</b><br><span class="small mute">${when(x.t)}</span></span><span class="pill ${qcls(x.after)}"><i></i>Nível ${x.after}%</span></div>`).join('')||'<p class="mute">Os testes feitos em Treinamento aparecem aqui.</p>'}</div><div class="row"><button class="btn" data-a="report">Gerar relatório</button><button class="btn ghost" data-a="csv">Copiar para planilha</button></div></section>
- <section class="card"><h2>Histórico de sessões</h2><div class="list">${rows.slice(0,limit).map(sessRow).join('')||'<p class="mute">Nenhuma sessão neste período.</p>'}</div>${rows.length>limit?'<button class="btn ghost" data-a="more">Mostrar mais</button>':''}</section></div>
- <section class="card"><h2>Registro de atividades</h2><div class="list">${S.log.slice(0,10).map(l=>`<div class="item"><span class="grow">${esc(l.m)}</span><span class="small mute">${when(l.t)}</span></div>`).join('')||'<p class="mute">Conexões, treinos e alterações aparecerão aqui.</p>'}</div></section>`};
-function reportText(){const st=stats(range);return `RELATÓRIO MINCELLS (dados simulados)
+ <div class="grid"><section class="card"><h2>Atividades feitas</h2><div class="list">${[['Itens selecionados',ct.sel],['Mensagens escritas',ct.msgs],['Ações confirmadas',ct.conf],['Rolagens',ct.scroll]].map(([a,b])=>`<div class="item"><span class="mute">${a}</span><b>${b}</b></div>`).join('')}</div><p class="small mute">${ct.demo?'Os totais incluem exemplos de demonstração.':'Totais desde a última limpeza do histórico.'}</p>
+ <h3>Desempenho do rastreamento</h3><div class="list">${[['Confiança média',st.q?st.q+'%':'—'],['Tempo com olhar detectado',st.n?st.det+'%':'—'],['Seleções por sessão',st.n?Math.round(st.sel/st.n):'—']].map(([a,b])=>`<div class="item"><span class="mute">${a}</span><b>${b}</b></div>`).join('')}</div><div class="row"><button class="btn" data-a="report">Gerar relatório</button><button class="btn ghost" data-a="csv">Copiar para planilha</button></div></section>
+ <section class="card"><h2>Histórico de calibração</h2><div class="list">${S.calibs.slice(0,6).map(calRow).join('')||'<p class="mute">As calibrações feitas aparecem aqui.</p>'}</div></section></div>
+ <section class="card"><h2>Histórico de sessões</h2><div class="list">${rows.slice(0,limit).map(sessRow).join('')||'<p class="mute">Nenhuma sessão neste período.</p>'}</div>${rows.length>limit?'<button class="btn ghost" data-a="more">Mostrar mais</button>':''}</section>
+ <section class="card"><h2>Registro de atividades</h2><div class="list">${S.log.slice(0,10).map(l=>`<div class="item"><span class="grow">${esc(l.m)}</span><span class="small mute">${when(l.t)}</span></div>`).join('')||'<p class="mute">Conexões, calibrações e alterações aparecerão aqui.</p>'}</div></section>`};
+function reportText(){const st=stats(range);return `RELATÓRIO NEXVIEW (dados simulados)
 Período: últimos ${range} dias
 Usuário: ${S.user.name}
-Sessões: ${st.n}
+Sessões de controle pelo olhar: ${st.n}
 Tempo de uso: ${fmtDur(st.sec)}
-Qualidade média do sinal: ${st.q?st.q+'%':'sem dados'}
-Nível de treino atual: ${S.training.level}%
-Testes de treino feitos: ${S.training.sessions.length}
-${S.training.level<80?'Recomendação: fazer uma nova rodada de treino.':'Treino em bom nível.'}`}
+Confiança média do rastreamento: ${st.q?st.q+'%':'sem dados'}
+Tempo com olhar detectado: ${st.n?st.det+'%':'sem dados'}
+Itens selecionados: ${st.sel}
+Mensagens escritas: ${st.msgs}
+Calibrações no período: ${st.cal}
+Última calibração: ${S.calibs[0]?`erro de ${S.calibs[0].after}% (${calQ(S.calibs[0].after)[0]})`:'nenhuma'}
+${S.calibs[0]&&S.calibs[0].after>=3?'Recomendação: recalibrar os óculos.':'Calibração em bom nível.'}`}
 
 /* Personalização */
-const PROFILES={casa:['Equilíbrio','Meio-termo entre facilidade e cuidado',50],cuidado:['Mais cuidado','Aceita menos sinais errados',35],acess:['Acessibilidade','Aceita sinais com mais facilidade',72]};
+const PROFILES={casa:['Equilíbrio','Meio-termo entre rapidez e cuidado',50,1200,false],cuidado:['Mais cuidado','Cursor mais suave e seleção mais lenta',40,1800,false],acess:['Acessibilidade','Alvos grandes e mais tempo para selecionar',60,2000,true]};
 V.personalizacao=()=>{const p=S.prefs;return `<h1>Personalização</h1><div class="grid">
 <section class="card"><h2>Perfis de uso</h2>${Object.entries(PROFILES).map(([k,v])=>`<button class="chip" data-a="profile" data-id="${k}" aria-pressed="${p.profile===k}" style="text-align:left">${v[0]}<br><span class="small" style="font-weight:500">${v[1]}</span></button>`).join('')}</section>
-<section class="card"><h2>Sensibilidade</h2><div class="row between"><label for="sens">Nível</label><b id="sensv">${p.sens}</b></div><input type="range" id="sens" min="0" max="100" value="${p.sens}"><p class="small mute" id="senst">${sensText()}</p></section>
-<section class="card"><h2>Modo de acessibilidade</h2><div class="list">${sw('a11y','Ativar modo de acessibilidade','Texto e botões maiores, com mais contraste.')}</div></section>
-<section class="card"><h2>Experiência</h2><label class="f">Aparência<select data-pref="theme" id="p-theme">${opts({auto:'Automática',light:'Clara',dark:'Escura'},p.theme)}</select></label><div class="list">${sw('anim','Animações','Movimentos nas telas e nos avisos.')}${sw('sound','Retorno sonoro','Som curto ao conectar a tiara e ao concluir um teste.')}</div></section>
-<section class="card"><h2>Notificações no app</h2><div class="list">${sw('nLow','Bateria baixa','Aviso abaixo de 20%.')}${sw('nTrain','Treinamento concluído','Aviso ao terminar um teste.')}${sw('nReport','Resumo de uso','Mostra um resumo ao conectar a tiara.')}</div></section>
+<section class="card"><h2>Cursor</h2>${rngRow('sens','Sensibilidade do cursor',0,100,1)}<p class="small mute" id="senst">${sensText()}</p></section>
+<section class="card"><h2>Seleção</h2>${rngRow('dwell','Tempo para selecionar',600,2500,100)}<p class="small mute">Quanto tempo você precisa olhar para um item até ele ser escolhido. Tempos curtos são mais rápidos, mas escolhem sem querer com mais facilidade.</p>${rngRow('scroll','Velocidade de rolagem',1,3,1)}<div class="list">${sw('confirm','Confirmar ações importantes','Pergunta antes de enviar, excluir, compartilhar ou pausar.')}${sw('suggest','Sugestões de palavras','Mostra palavras acima do teclado virtual.')}</div><div class="row"><button class="btn ghost" data-a="pause">${paused?'Retomar rastreamento':'Pausar controle pelo olhar'}</button></div></section>
+<section class="card"><h2>Acessibilidade</h2><div class="list">${sw('a11y','Modo de acessibilidade','Texto e botões maiores, com mais contraste.')}${sw('bigTargets','Alvos grandes','Teclas e itens maiores, mais fáceis de olhar.')}</div></section>
+<section class="card"><h2>Experiência</h2><label class="f">Aparência<select data-pref="theme" id="p-theme">${opts({auto:'Automática',light:'Clara',dark:'Escura'},p.theme)}</select></label><div class="list">${sw('anim','Animações','Movimentos nas telas e nos avisos.')}${sw('sound','Retorno sonoro','Som curto ao conectar, calibrar e selecionar.')}</div></section>
+<section class="card"><h2>Notificações no app</h2><div class="list">${sw('nLow','Bateria baixa','Aviso abaixo de 20%.')}${sw('nCalib','Calibração concluída','Aviso ao terminar uma calibração.')}${sw('nReport','Resumo de uso','Mostra um resumo ao conectar os óculos.')}</div></section>
 <section class="card"><h2>Dados de demonstração</h2><p class="mute">Restaura preferências, perfil e histórico originais.</p><div><button class="btn danger" data-a="reset">Restaurar demonstração</button></div></section></div>`};
-const sensText=()=>`Certeza mínima: ${threshold()}%. ${S.prefs.sens>65?'Aceita mais fácil, mas pode aceitar um sinal errado.':S.prefs.sens<35?'É mais exigente e pode recusar um sinal certo.':'Meio-termo entre facilidade e cuidado.'}`;
+const sensText=()=>`Sensibilidade: ${S.prefs.sens}. ${S.prefs.sens>65?'O cursor segue o olhar rápido, mas pode tremer mais.':S.prefs.sens<35?'O cursor fica mais suave, mas demora um pouco para acompanhar.':'Meio-termo entre rapidez e suavidade.'}`;
 
 V.perfil=()=>{const u=S.user;return `<h1>Perfil</h1><div class="grid"><form class="card" id="profile"><h2>${u.registered?'Informações da conta':'Cadastro'}</h2><p class="small mute">Conta de demonstração. Os dados ficam apenas neste navegador e nada é enviado a um servidor.</p>
 <label class="f">Nome<input type="text" id="u-name" value="${esc(u.name)}" required maxlength="60"></label><label class="f">E-mail<input type="email" id="u-email" value="${esc(u.email)}" required></label><label class="f">Objetivo de uso<select id="u-goal">${['Praticidade no dia a dia','Acessibilidade','Trabalho e produtividade','Conhecer a tecnologia'].map(o=>`<option ${o===u.goal?'selected':''}>${o}</option>`).join('')}</select></label><p id="u-err" role="alert" style="color:var(--bad)"></p><button class="btn">${u.registered?'Salvar alterações':'Criar perfil demo'}</button></form>
 <div class="col"><section class="card"><h2>Preferências pessoais</h2><p>Perfil de uso: <b>${PROFILES[S.prefs.profile][0]}</b></p><div><button class="btn ghost" data-a="nav" data-id="personalizacao">Editar preferências</button></div></section>
-<section class="card"><h2>Segurança e privacidade</h2><div class="list">${sw('saveSignals','Permitir guardar sinais','Para uma versão futura. Este teste não grava sinais.')}</div><label class="f">Pausar a leitura após inatividade<select data-pref="autoPause" id="p-autoPause">${opts({0:'Nunca',2:'2 minutos',5:'5 minutos',15:'15 minutos'},S.prefs.autoPause)}</select></label><p class="small mute">Entrada com senha e proteção extra ficam para uma próxima fase.</p><div class="row"><button class="btn ghost" data-a="export">Copiar meus dados</button><button class="btn danger" data-a="clear">Apagar histórico</button></div></section></div></div>`};
+<section class="card"><h2>Segurança e privacidade</h2><div class="list">${sw('saveGaze','Permitir guardar dados do olhar','Para uma versão futura. Este teste não grava o seu olhar.')}</div><label class="f">Pausar o rastreamento após inatividade<select data-pref="autoPause" id="p-autoPause">${opts({0:'Nunca',2:'2 minutos',5:'5 minutos',15:'15 minutos'},S.prefs.autoPause)}</select></label><p class="small mute">Os dados do olhar são pessoais. Em um produto real, a equipe precisa definir e informar o que é processado e guardado. Entrada com senha e proteção extra ficam para uma próxima fase.</p><div class="row"><button class="btn ghost" data-a="export">Copiar meus dados</button><button class="btn danger" data-a="clear">Apagar histórico</button></div></section></div></div>`};
 
-const FAQ=[['O MinCells lê pensamentos?','Não. O conceito é reconhecer padrões específicos de sinais que a pessoa treina de propósito. Ele não identifica ideias, memórias ou conversas internas. Nesta versão de teste, todos os sinais são simulados.'],['O app já funciona com uma tiara real?','Ainda não. Conexão, bateria e sinais são simulados. O Bluetooth real ainda precisa ser programado e testado com a tiara.'],['É um dispositivo médico?','Esta versão de teste não é um aparelho médico e não serve para diagnóstico ou tratamento.'],['O que é a qualidade do sinal?','Mostra se a tiara está captando bem. Nesta versão, o valor é simulado. Se estiver baixa, ajuste a tiara e fique parado.'],['Como melhorar o nível de treino?','Siga as quatro etapas em Treinamento e repita o exercício sempre do mesmo jeito. Cada teste concluído aumenta o nível simulado.'],['Onde ficam meus dados?','No armazenamento deste navegador. Eles podem ser apagados na aba Perfil.']];
+const FAQ=[['Como conecto os óculos?','Abra o Início e toque em Ativar Nexview. O app procura os óculos por perto e conecta. Nesta versão de teste, os óculos são simulados.'],
+['Como calibro os óculos?','Vá em Calibração. Ajuste os óculos, olhe para os 5 pontos e depois confira com 3 pontos novos. Se o erro ficar alto, toque em Recalibrar.'],
+['Como controlo o celular com o olhar?','Abra Controle pelo olhar. O cursor segue o seu olhar. Olhe para um item e espere o círculo completar. Aqui o olhar é simulado pelo mouse ou pelo dedo.'],
+['Como seleciono um item?','Olhe para o item sem desviar. Quando o círculo do cursor completar, o item é escolhido. Mude o tempo em Personalização. Ações importantes pedem uma confirmação.'],
+['Como uso o teclado virtual?','Abra Comunicação. Olhe para cada tecla e espere. Use as sugestões de palavras para escrever mais rápido. Para enviar, olhe para Enviar e confirme. Nada é enviado de verdade.'],
+['Os óculos não conectam. E agora?','Na aba Ajuda, toque em Executar diagnóstico. Em óculos reais, confira se estão carregados, ligados, perto do celular e com o Bluetooth ativo.'],
+['Como ajusto as configurações?','Em Personalização: sensibilidade do cursor, tempo de seleção, velocidade de rolagem, confirmação de ações, sugestões de palavras e acessibilidade.'],
+['O Nexview controla todos os aplicativos?','Ainda não. Hoje o controle funciona só dentro deste app, no celular de demonstração. Para controlar outros aplicativos, será preciso usar os recursos de acessibilidade do Android ou do iOS.'],
+['Por que piscar não seleciona?','Piscamos sem perceber, o tempo todo. Se piscar selecionasse, muitas ações aconteceriam sem querer. Por isso o Nexview usa o tempo de olhar e, nas ações importantes, uma confirmação.'],
+['O app já funciona com óculos reais?','Ainda não. Conexão, bateria e olhar são simulados. O Bluetooth real ainda precisa ser programado e testado com os óculos.'],
+['É um dispositivo médico?','Esta versão de teste não é um aparelho médico e não serve para diagnóstico ou tratamento.'],
+['Onde ficam meus dados?','No armazenamento deste navegador. Eles podem ser apagados na aba Perfil. Este teste não grava imagens nem o seu olhar.']];
 let q='',fix=null;
 const faqHtml=()=>FAQ.filter(f=>(f[0]+f[1]).toLowerCase().includes(q.toLowerCase())).map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')||'<p class="mute">Nada encontrado. Tente outra palavra ou pergunte ao assistente.</p>';
 V.ajuda=()=>`<h1>Ajuda</h1><div class="grid"><section class="card"><h2>Perguntas frequentes</h2><input type="search" id="q" placeholder="Buscar nas perguntas" value="${esc(q)}" aria-label="Buscar"><div id="faq">${faqHtml()}</div></section>
-<div class="col"><section class="card"><h2>Tutorial de utilização</h2><p>Um passeio de quatro passos pelo app.</p><div><button class="btn" data-a="tour" data-id="0">Iniciar tutorial</button></div></section>
-<section class="card"><h2>Problemas de conexão</h2><p class="mute">Na tiara real, confira se ela está carregada, ligada, próxima e com o Bluetooth do celular ativo.</p><div><button class="btn ghost" data-a="diag">Executar diagnóstico</button></div>${fix?`<div class="list">${fix.map(f=>`<div class="item"><span class="grow">${f[1]}</span><span class="pill ${f[0]?'ok':'warn'}"><i></i>${f[0]?'OK':'Atenção'}</span></div>`).join('')}</div><button class="btn" data-a="nav" data-id="dispositivo">Ir para Dispositivo</button>`:''}</section>
-<section class="card"><h2>Como a tiara funciona</h2>${pipeline()}</section></div></div>`;
-const TOUR=[['dispositivo','Conecte','Procure a tiara e conecte o dispositivo de demonstração.'],['treinamento','Treine','Siga as quatro etapas para treinar o sistema com o seu padrão.'],['atividades','Acompanhe','Consulte as sessões e gere relatórios.'],['personalizacao','Ajuste','Escolha sensibilidade, perfil de uso e recursos de acessibilidade.']];
+<div class="col"><section class="card"><h2>Tutorial de utilização</h2><p>Um passeio de cinco passos pelo app.</p><div><button class="btn" data-a="tour" data-id="0">Iniciar tutorial</button></div></section>
+<section class="card"><h2>Problemas de conexão</h2><p class="mute">Em óculos reais, confira se estão carregados, ligados, próximos e com o Bluetooth do celular ativo.</p><div><button class="btn ghost" data-a="diag">Executar diagnóstico</button></div>${fix?`<div class="list">${fix.map(f=>`<div class="item"><span class="grow">${f[1]}</span><span class="pill ${f[0]?'ok':'warn'}"><i></i>${f[0]?'OK':'Atenção'}</span></div>`).join('')}</div><button class="btn" data-a="nav" data-id="dispositivo">Ir para Dispositivo</button>`:''}</section>
+<section class="card"><h2>Como os óculos funcionam</h2>${pipeline()}</section></div></div>`;
+const TOUR=[['dispositivo','Conecte','Procure os óculos e conecte o dispositivo de demonstração.'],['calibracao','Calibre','Olhe para os pontos para os óculos aprenderem para onde você olha.'],['controle','Controle','Mova o cursor com o olhar e selecione itens do celular de demonstração.'],['comunicacao','Escreva','Use o teclado virtual e as sugestões de palavras.'],['atividades','Acompanhe','Consulte as sessões, as calibrações e gere relatórios.']];
 function tour(i){nav(TOUR[i][0]);modal(`<span class="pill">Passo ${i+1} de ${TOUR.length}</span><h2>${TOUR[i][1]}</h2><p>${TOUR[i][2]}</p><div class="row">${i<TOUR.length-1?`<button class="btn" data-a="tour" data-id="${i+1}">Próximo</button>`:'<button class="btn" data-a="close">Concluir</button>'}<button class="btn ghost" data-a="close">Sair</button></div>`)}
 function chrome(){const on=connected();
   $('.app').classList.toggle('locked',!on);
   const item=([k,l])=>`<button class="nav" data-a="nav" data-id="${k}" ${tab===k?'aria-current="page"':''}>${icon(k)}<span>${l}</span></button>`;
-  $('#side').innerHTML=`<div class="logo">${LOGO}MinCells</div>`+TABS.map(item).join('');
-  const main=['inicio','dispositivo','treinamento','atividades'];
-  $('#bottom').innerHTML=TABS.slice(0,4).map(item).join('')+`<button class="nav" data-a="menu" ${main.includes(tab)?'':'aria-current="page"'}>${icon('mais')}<span>Mais</span></button>`;
-  $('#brandTop').innerHTML=!on||innerWidth<=760?LOGO+'MinCells':'';
-  $('#status').innerHTML=`<span class="pill ${on?'ok':device.state==='connecting'?'warn':''}"><i></i>${on?`Conectada · ${device.battery}%`:device.state==='connecting'?'Conectando…':act?'Procurando tiara…':'Desconectada'}</span><span class="pill">Modo demonstração</span>${on?`<button class="btn ghost" data-a="pause">${paused?'Retomar':'Pausar'}</button>`:''}`}
+  $('#side').innerHTML=`<div class="logo">${LOGO}Nexview</div>`+TABS.map(item).join('');
+  $('#bottom').innerHTML=TABS.filter(t=>BOT.includes(t[0])).map(t=>item([t[0],t[2]||t[1]])).join('')+`<button class="nav" data-a="menu" ${BOT.includes(tab)?'':'aria-current="page"'}>${icon('mais')}<span>Mais</span></button>`;
+  $('#brandTop').innerHTML=!on||innerWidth<=760?LOGO+'Nexview':'';
+  $('#status').innerHTML=`<span class="pill ${on?'ok':device.state==='connecting'?'warn':''}"><i></i>${on?`Conectado${device.battery==null?'':' · '+device.battery+'%'}`:device.state==='connecting'?'Conectando…':act?'Procurando óculos…':'Desconectado'}</span><span class="pill">Modo demonstração</span>${on?`${trkPill()}<button class="btn ghost" data-a="pause">${paused?'Retomar':'Pausar'}</button>`:''}`}
 let enterT;
 function enter(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>v.classList.remove('enter'),1200)}
-function theme(){document.body.classList.toggle('noanim',S.prefs.anim===false);const r=document.documentElement,t=S.prefs.theme;if(t!=='auto')r.dataset.theme=t;else if(theme.set)delete r.dataset.theme;theme.set=t!=='auto';document.body.classList.toggle('a11y',S.prefs.a11y)}
-function render(){chrome();$('#view').innerHTML=V[tab]();drawRec();drawSignal();drawBanner()}
-function nav(k){if(!V[k]||!connected())k='inicio';if(busy&&k!=='treinamento')cancelTrain();const changed=k!==tab||!$('#view').firstChild;tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}render();if(changed)enter();scrollTo(0,0)}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==tab)nav(h)});
+function theme(){document.body.classList.toggle('noanim',S.prefs.anim===false);const r=document.documentElement,t=S.prefs.theme;if(t!=='auto')r.dataset.theme=t;else if(theme.set)delete r.dataset.theme;theme.set=t!=='auto';document.body.classList.toggle('a11y',S.prefs.a11y);document.body.classList.toggle('bigt',S.prefs.bigTargets)}
+function render(){chrome();$('#view').innerHTML=V[tab]();drawBanner();bindSurface();G.ui=0;gzui()}
+function nav(k){k=ALIAS[k]||k;if(!V[k]||!connected())k='inicio';if(CAL.run&&k!=='calibracao')stopCal();if(k!=='calibracao')cancelFit();if(tab!==k&&G.dwellO)stopAuto();
+  const changed=k!==tab||!$('#view').firstChild;tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}render();if(changed)enter();scrollTo(0,0)}
+addEventListener('hashchange',()=>{const h=ALIAS[location.hash.slice(1)]||location.hash.slice(1);if(V[h]&&h!==tab)nav(h)});
 
 let wasLow=false;
 device.on('state',s=>{
-  if(s==='connected'){curSess={t:Date.now(),sum:0,n:0};quality=84;log('Tiara conectada: '+device.device.name);toast('Tiara conectada (simulação)');beep(740);if(S.prefs.nReport){const r=stats(7);toast(`Resumo da semana: ${r.n} sessões, ${fmtDur(r.sec)} de uso`)}}
-  if(s==='disconnected'){endSession();paused=false;buf.forEach(b=>b.length=0);S.training.fit=false;log('Tiara desconectada');open=false;drawAssist();cancelTrain();closeModal();nav('inicio');return enter()}
-  if(busy&&s!=='connected')cancelTrain();render();if(s==='connected')enter()});
-device.on('battery',v=>{if(v<20&&!wasLow)notify('nLow',`Bateria da tiara em ${v}%`);wasLow=v<20;chrome();if(connected()&&(tab==='inicio'||tab==='dispositivo'))render()});
+  if(s==='connected'){curSess={t:Date.now(),sum:0,n:0,v:0,sel:0,msgs:0};S.calib=null;resetCal();resetPhone();K.text='';log('Óculos conectados: '+device.device.name);toast('Óculos conectados (simulação)');beep(740);if(S.prefs.nReport){const r=stats(7);toast(`Resumo da semana: ${r.n} sessões, ${fmtDur(r.sec)} de uso`)}}
+  if(s==='disconnected'){endSession();paused=false;stopCal();cancelFit();stopAuto();resetCal();G.valid=false;log('Óculos desconectados');open=false;drawAssist();closeModal();nav('inicio');return enter()}
+  render();if(s==='connected')enter()});
+device.on('battery',v=>{if(v!=null&&v<20&&!wasLow)notify('nLow',`Bateria dos óculos em ${v}%`);wasLow=v!=null&&v<20;chrome();if(connected()&&(tab==='inicio'||tab==='dispositivo'))render()});
 async function connect(id){devErr='';try{await device.connect(id)}catch(e){devErr=e.message;toast(e.message);render()}}
 
 /* Ativação: busca simulada antes de conectar */
 let actRun=0,actP=null;
 function activate(){if(connected())return Promise.resolve();if(actP)return actP;const me=++actRun,w=ms=>new Promise(r=>setTimeout(r,ms));
   const step=n=>{act=n;render()};
-  return actP=(async()=>{devErr='';act=1;nav('inicio');await w(4500);if(me!==actRun)return;step(2);await w(2000);if(me!==actRun)return;step(3);await connect('MC-ONE-7F3A');act=0;actP=null;render()})()}
+  return actP=(async()=>{devErr='';act=1;nav('inicio');await w(4500);if(me!==actRun)return;step(2);await w(2000);if(me!==actRun)return;step(3);await connect('SIM-NV-01');act=0;actP=null;render()})()}
 function cancelActivate(){actRun++;act=0;actP=null;demoRun++;closeModal();render()}
 
 /* Demonstração guiada para apresentações */
 let demoRun=0;
-async function demo(){const me=++demoRun,w=ms=>new Promise(r=>setTimeout(r,ms));paused=false;nav('inicio');
+async function demo(){const me=++demoRun,w=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>me===demoRun&&connected();paused=false;nav('inicio');
   const bar=(t,end)=>{$('#modal').innerHTML=`<div class="card" role="status" style="position:fixed;z-index:50;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:520px;margin:auto;border:2px solid var(--acc)"><b>${t}</b><div><button class="btn ghost" data-a="stopdemo">${end?'Fechar':'Encerrar demonstração'}</button></div></div>`};
-  bar('1. Procurando e conectando a tiara simulada');await activate();if(me!==demoRun)return;if(!connected())return closeModal();await w(1200);if(me!==demoRun)return;
-  const seq=[['inicio','2. Sinais da tiara em tempo real'],['dispositivo','3. Dispositivo e bateria'],['treinamento','4. Treinamento do seu padrão'],['atividades','5. Atividades e relatórios']];
-  for(const [k,t] of seq){if(me!==demoRun||!connected())return closeModal();nav(k);bar(t);device.burst=22;await w(2800)}
-  if(me!==demoRun)return;bar('Demonstração concluída.',true)}
+  bar('1. Procurando e conectando os óculos simulados');await activate();if(me!==demoRun)return;if(!connected())return closeModal();await w(1200);if(!alive())return closeModal();
+  nav('calibracao');bar('2. Calibração: o app simula o olhar nos 5 pontos');if(!await startCal(true)||!alive())return me===demoRun?closeModal():0;
+  bar('3. Conferindo a precisão com 3 pontos');if(!await startVerify(true)||!alive())return me===demoRun?closeModal():0;await w(2200);if(!alive())return closeModal();
+  nav('controle');bar('4. Controle pelo olhar no celular de demonstração');await w(900);await autoTour(PH_TOUR.slice(0,5),alive);if(!alive())return closeModal();
+  nav('comunicacao');bar('5. Teclado virtual com sugestões');await w(900);await autoTour(KB_TOUR,alive);if(!alive())return closeModal();await w(800);
+  nav('atividades');bar('6. Atividades e relatórios');await w(2800);if(!alive())return closeModal();
+  bar('Demonstração concluída.',true)}
 
 /* Assistente local, com respostas programadas */
-let chat=[{m:'Oi! Sou o assistente de demonstração do MinCells. Posso consultar a bateria, conectar a tiara, ajustar a sensibilidade e resumir seu uso.'}],open=false;
-function drawAssist(){$('#assistant').innerHTML=open?`<section class="card sheet" aria-label="Assistente"><div class="row between"><h2>Assistente MinCells</h2><button class="btn ghost" data-a="assist">Fechar</button></div><div class="msgs" id="msgs" aria-live="polite">${chat.map(c=>`<div class="msg ${c.me?'me':''}">${esc(c.m)}</div>`).join('')}</div><div class="chips">${['Como está meu uso?','Como está meu treino?','Qual a bateria?','Ativar acessibilidade'].map(s=>`<button class="chip" data-a="say" data-id="${s}">${s}</button>`).join('')}</div><form id="chatf" class="row" style="flex-wrap:nowrap"><input type="text" id="chati" placeholder="Escreva um pedido" aria-label="Mensagem" maxlength="200"><button class="btn">Enviar</button></form><span class="small mute">O assistente usa respostas prontas nesta versão.</span></section>`:'';const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
-function reply(t){const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const has=r=>r.test(s);
-  if(has(/pensamento|le minha mente|ler a mente/))return FAQ[0][1];
-  if(has(/desconect/)){if(!connected())return 'A tiara já está desconectada.';device.disconnect();return 'Tiara desconectada.'}
-  if(has(/bateria/))return connected()?`A bateria simulada está em ${device.battery}%.`:'Conecte a tiara para consultar a bateria.';
-  if(has(/conect|parear/)){if(connected())return 'A tiara já está conectada.';connect('MC-ONE-7F3A');return 'Conectando a tiara de demonstração.'}
-  if(has(/paus|parar/)){paused=true;render();return 'Leitura pausada.'}
-  if(has(/retom|continuar/)){paused=false;render();return 'Leitura retomada.'}
-  if(has(/desempenho|relatorio|estatistica|uso|sessoes/)){const st=stats(7);return `Nos últimos 7 dias foram ${st.n} sessões, com ${fmtDur(st.sec)} de uso e qualidade média do sinal de ${st.q}%. São dados simulados.`}
-  if(has(/trein|calibr/)){if(!connected())return 'Conecte a tiara para treinar.';T.step=0;nav('treinamento');return `Seu nível de treino está em ${S.training.level}%. Abri o treinamento para você.`}
-  if(has(/sensib|errad/)){const up=has(/aument/),down=has(/diminu|reduz|errad/);if(up||down){S.prefs.sens=Math.max(0,Math.min(100,S.prefs.sens+(up?10:-10)));save();render();return `Ajustei a sensibilidade para ${S.prefs.sens}. ${sensText()}`}return sensText()+' Peça para aumentar ou diminuir.'}
+let chat=[{m:'Oi! Sou o assistente de demonstração do Nexview. Posso consultar a bateria, conectar os óculos, calibrar, ajustar o cursor e resumir seu uso.'}],open=false;
+function drawAssist(){$('#assistant').innerHTML=open?`<section class="card sheet" aria-label="Assistente"><div class="row between"><h2>Assistente Nexview</h2><button class="btn ghost" data-a="assist">Fechar</button></div><div class="msgs" id="msgs" aria-live="polite">${chat.map(c=>`<div class="msg ${c.me?'me':''}">${esc(c.m)}</div>`).join('')}</div><div class="chips">${['Como está meu uso?','Calibrar os óculos','Qual a bateria?','Ativar acessibilidade'].map(s=>`<button class="chip" data-a="say" data-id="${s}">${s}</button>`).join('')}</div><form id="chatf" class="row" style="flex-wrap:nowrap"><input type="text" id="chati" placeholder="Escreva um pedido" aria-label="Mensagem" maxlength="200"><button class="btn">Enviar</button></form><span class="small mute">O assistente usa respostas prontas nesta versão.</span></section>`:'';const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
+function reply(t){const s=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const has=r=>r.test(s);
+  if(has(/pensamento|le minha mente|ler a mente/))return 'O Nexview não lê pensamentos. Ele estima para onde os olhos apontam.';
+  if(has(/desconect/)){if(!connected())return 'Os óculos já estão desconectados.';device.disconnect();return 'Óculos desconectados.'}
+  if(has(/bateria/))return connected()?(device.battery==null?'Os óculos não informam a bateria.':`A bateria simulada está em ${device.battery}%.`):'Conecte os óculos para consultar a bateria.';
+  if(has(/conect|parear/)){if(connected())return 'Os óculos já estão conectados.';connect('SIM-NV-01');return 'Conectando os óculos de demonstração.'}
+  if(has(/paus|parar/)){paused=true;render();return 'Rastreamento pausado.'}
+  if(has(/retom|continuar/)){paused=false;render();return 'Rastreamento retomado.'}
+  if(has(/desempenho|relatorio|estatistica|uso|sessoes/)){const st=stats(7);return `Nos últimos 7 dias foram ${st.n} sessões, com ${fmtDur(st.sec)} de uso e confiança média de ${st.q}%. São dados simulados.`}
+  if(has(/calibr/)){if(!connected())return 'Conecte os óculos para calibrar.';CAL.step=S.calib?3:0;nav('calibracao');return S.calib?'Abri a Calibração. Toque em Recalibrar para refazer.':'Abri a Calibração. Siga as quatro etapas.'}
+  if(has(/tempo|selec|fixa/)){const up=has(/aument|mais/),down=has(/diminu|reduz|menos/);if(up||down){S.prefs.dwell=Math.max(600,Math.min(2500,S.prefs.dwell+(up?300:-300)));save();render();return `Tempo para selecionar: ${fmtPref('dwell')}.`}return `Tempo para selecionar: ${fmtPref('dwell')}. Peça para aumentar ou diminuir.`}
+  if(has(/sensib|cursor/)){const up=has(/aument/),down=has(/diminu|reduz/);if(up||down){S.prefs.sens=Math.max(0,Math.min(100,S.prefs.sens+(up?10:-10)));save();render();return `Ajustei a sensibilidade para ${S.prefs.sens}. ${sensText()}`}return sensText()+' Peça para aumentar ou diminuir.'}
   if(has(/acessib/)){const off=has(/desativ/);S.prefs.a11y=!off;save();theme();render();return off?'Modo de acessibilidade desativado.':'Modo de acessibilidade ativado.'}
-  for(const [k,l] of TABS){if(s.includes(l.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))){nav(k);return `Abri ${l}.`}}
-  return 'Ainda não sei responder a isso. Tente perguntar sobre bateria, conexão, treino, sensibilidade, acessibilidade ou uso.'}
+  for(const [k,l] of TABS){if(s.includes(l.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''))){nav(k);return `Abri ${l}.`}}
+  return 'Ainda não sei responder a isso. Tente perguntar sobre bateria, conexão, calibração, tempo de seleção, sensibilidade, acessibilidade ou uso.'}
 function say(t){if(!t.trim())return;chat.push({m:t,me:true});chat.push({m:reply(t)});drawAssist()}
 
 const A={
  nav:id=>{closeModal();nav(id)},close:()=>closeModal(),yes:()=>{closeModal();ask.fn()},
- menu:()=>modal('<h2>Mais</h2>'+TABS.slice(4).map(([k,l])=>`<button class="nav" data-a="nav" data-id="${k}">${icon(k)}${l}</button>`).join('')+'<button class="btn ghost" data-a="close">Fechar</button>'),
+ menu:()=>modal('<h2>Mais</h2>'+TABS.filter(t=>!BOT.includes(t[0])).map(([k,l])=>`<button class="nav" data-a="nav" data-id="${k}">${icon(k)}${l}</button>`).join('')+'<button class="btn ghost" data-a="close">Fechar</button>'),
  quick:()=>{if(device.state==='disconnected')activate()},cancelact:cancelActivate,connect:async id=>{if(device.state==='connecting')return;const back=tab;if(connected()&&device.catalog.find(d=>d.id===id).ok)await device.disconnect();await connect(id);if(connected()&&tab!==back)nav(back)},
  disconnect:()=>device.disconnect(),
  scan:async()=>{scanning=true;devErr='';render();found=await device.scan();scanning=false;log('Busca por dispositivos concluída');render()},
- pause:()=>{paused=!paused;log(paused?'Leitura pausada':'Leitura retomada');render()},
- demo,stopdemo:()=>{if(act===1||act===2)return cancelActivate();demoRun++;closeModal()},assist:()=>{open=!open;drawAssist();if(open){move($('.sheet'),[{opacity:0,transform:'translateY(30px) scale(.95)'},{opacity:1,transform:'none'}],350);$('#chati').focus()}},say,
- step:id=>{if(busy)return;T.step=+id;T.p=0;render()},train:()=>{if(connected()&&!busy)trainStep()},cancel:cancelTrain,
+ pause:()=>{paused=!paused;if(paused){stopAuto();resetHot()}log(paused?'Rastreamento pausado':'Rastreamento retomado');render()},
+ demo,stopdemo:()=>{if(act===1||act===2)return cancelActivate();demoRun++;stopCal();stopAuto();closeModal();if(tab==='calibracao')render()},assist:()=>{open=!open;drawAssist();if(open){move($('.sheet'),[{opacity:0,transform:'translateY(30px) scale(.95)'},{opacity:1,transform:'none'}],350);$('#chati').focus()}},say,
+ cstep:id=>{if(CAL.run||CAL.busy)return;CAL.step=+id;render()},fit:fitCheck,calstart:()=>startCal(false),calauto:()=>startCal(true),calverify:()=>startVerify(false),calverifyauto:()=>startVerify(true),calcancel:cancelCal,
+ recal:()=>{CAL.step=1;CAL.res=null;render()},
+ cancelsel:cancelSel,tourphone:()=>{if(G.dwellO){stopAuto();render();return}autoTour(PH_TOUR);render()},tourkb:()=>{if(G.dwellO){stopAuto();render();return}autoTour(KB_TOUR);render()},kbclear:()=>{K.text='';kbDraw()},
  range:id=>{range=+id;selDay=null;limit=8;render()},day:id=>{selDay=selDay===id?null:id;limit=8;render()},more:()=>{limit+=20;render()},
  report:()=>{const t=reportText();modal(`<h2>Relatório</h2><pre style="white-space:pre-wrap;font:inherit">${esc(t)}</pre><div class="row"><button class="btn" data-a="copyreport">Copiar</button><button class="btn ghost" data-a="close">Fechar</button></div>`)},
  copyreport:()=>copy(reportText()),
- csv:()=>copy('data,duracao_segundos,qualidade_sinal,exemplo\n'+stats(range).h.map(x=>[new Date(x.t).toISOString(),x.dur,x.q,!!x.demo].join(',')).join('\n')),
- profile:id=>{const v=PROFILES[id];Object.assign(S.prefs,{profile:id,sens:v[2]});save();log('Perfil de uso: '+v[0]);render();toast(`Perfil ${v[0]} aplicado`)},
- reset:()=>ask('Restaurar demonstração?','Suas alterações neste navegador serão apagadas.','Restaurar',()=>{S=fresh();save();theme();render();toast('Demonstração restaurada')}),
- clear:()=>ask('Apagar histórico?','Sessões e registro de atividades serão removidos.','Apagar',()=>{S.sessions=[];S.log=[];S.training.sessions=[];save();render();toast('Histórico apagado')}),
+ csv:()=>copy('data,duracao_segundos,confianca_media,olhar_detectado_pct,selecoes,mensagens,exemplo\n'+stats(range).h.map(x=>[new Date(x.t).toISOString(),x.dur,x.q==null?'':x.q,x.det||0,x.sel||0,x.msgs||0,!!x.demo].join(',')).join('\n')),
+ profile:id=>{const v=PROFILES[id];Object.assign(S.prefs,{profile:id,sens:v[2],dwell:v[3],bigTargets:v[4]});save();theme();log('Perfil de uso: '+v[0]);render();toast(`Perfil ${v[0]} aplicado`)},
+ reset:()=>ask('Restaurar demonstração?','Suas alterações neste navegador serão apagadas.','Restaurar',()=>{S=fresh();K.text='';save();theme();render();toast('Demonstração restaurada')}),
+ clear:()=>ask('Apagar histórico?','Sessões, calibrações, mensagens e registro de atividades serão removidos.','Apagar',()=>{S.sessions=[];S.calibs=[];S.messages=[];S.log=[];S.counts={sel:0,msgs:0,conf:0,scroll:0};save();render();toast('Histórico apagado')}),
  export:()=>copy(JSON.stringify(S,null,2)),
  tour:id=>tour(+id),
- diag:()=>{fix=[[connected(),connected()?'Tiara conectada':'Tiara desconectada: conecte pela aba Dispositivo'],[connected()&&device.battery>=20,connected()?`Bateria em ${device.battery}%`:'Bateria não verificada'],[!paused,paused?'Leitura pausada':'Leitura ativa'],[connected()&&S.training.fit,S.training.fit&&connected()?'Sensores verificados':'Confira os sensores em Treinamento']];render()}
+ diag:()=>{fix=[[connected(),connected()?'Óculos conectados':'Óculos desconectados: conecte pela aba Dispositivo'],[connected()&&(device.battery==null||device.battery>=20),connected()?(device.battery==null?'Bateria indisponível':`Bateria em ${device.battery}%`):'Bateria não verificada'],[!paused,paused?'Rastreamento pausado':'Rastreamento ativo'],[connected()&&!!S.calib,S.calib&&connected()?'Óculos calibrados':'Falta calibrar em Calibração']];render()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;lastActive=Date.now();A[b.dataset.a]?.(b.dataset.id)});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.pref){const k=t.dataset.pref;S.prefs[k]=t.type==='checkbox'?t.checked:isNaN(+t.value)?t.value:+t.value;save();theme();toast('Preferência salva')}});
-document.addEventListener('input',e=>{if(e.target.id==='sens'){S.prefs.sens=+e.target.value;save();$('#sensv').textContent=S.prefs.sens;$('#senst').textContent=sensText()}if(e.target.id==='q'){q=e.target.value;$('#faq').innerHTML=faqHtml()}});
+  if(t.dataset.pref){const k=t.dataset.pref;S.prefs[k]=t.type==='checkbox'?t.checked:isNaN(+t.value)?t.value:+t.value;save();theme();if(k==='suggest')kbDraw();toast('Preferência salva')}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.rng){const k=t.dataset.rng;S.prefs[k]=+t.value;save();document.querySelectorAll(`[data-v="${k}"]`).forEach(x=>x.textContent=fmtPref(k));document.querySelectorAll(`[data-rng="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value});if(k==='sens'){const s=$('#senst');if(s)s.textContent=sensText()}}
+  if(t.id==='q'){q=t.value;$('#faq').innerHTML=faqHtml()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='chatf'){say($('#chati').value);$('#chati')?.focus()}
   if(e.target.id==='profile'){const n=$('#u-name').value.trim(),m=$('#u-email').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(m))return $('#u-err').textContent='Informe um nome e um e-mail válido.';Object.assign(S.user,{name:n,email:m,goal:$('#u-goal').value,registered:true});save();log('Perfil atualizado');render();toast('Perfil salvo neste navegador')}});
 let lastActive=Date.now();
-document.addEventListener('keydown',e=>{lastActive=Date.now();if(e.key==='Escape'){demoRun++;closeModal()}});
-setInterval(()=>{if(S.prefs.autoPause&&!paused&&connected()&&Date.now()-lastActive>S.prefs.autoPause*6e4){paused=true;render();toast('Leitura pausada por inatividade')}},10000);
+document.addEventListener('keydown',e=>{lastActive=Date.now();if(e.key==='Escape'){demoRun++;stopAuto();closeModal();if(G.surf)cancelSel()}});
+setInterval(()=>{if(S.prefs.autoPause&&!paused&&connected()&&Date.now()-lastActive>S.prefs.autoPause*6e4){paused=true;render();toast('Rastreamento pausado por inatividade')}},10000);
 addEventListener('resize',chrome);
-theme();nav('inicio');
+theme();nav(ALIAS[location.hash.slice(1)]||'inicio');
 </script>
 </body></html>
